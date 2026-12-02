@@ -1,0 +1,485 @@
+---
+import Icon from './Icon.astro';
+
+const estrella = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.6l-5.9 3.2 1.2-6.5L2.5 9.7l6.6-.9z';
+---
+
+<section id="resenas" class="container resenas" aria-labelledby="res-title" data-resenas>
+  <div class="resenas__head">
+    <h2 id="res-title">Reseñas de la ruta</h2>
+    <p>
+      ¿Ya rodaste hasta La Feria o probaste algo de Pal' Arranque? Cuéntanos cómo te fue. Lo que escribas queda publicado aquí
+      para quien quiera animarse a subir.
+    </p>
+  </div>
+
+  <div class="resenas__layout">
+    <form class="resenas__form" data-form novalidate>
+      <h3>Escribe tu reseña</h3>
+
+      <label class="campo">
+        <span>Tu nombre</span>
+        <input type="text" name="nombre" maxlength="40" autocomplete="given-name" placeholder="Ej.: Camila, del club Los Páramos" required />
+      </label>
+
+      <fieldset class="campo estrellas">
+        <legend>¿Cómo te fue?</legend>
+        <div class="estrellas__fila">
+          {
+            [5, 4, 3, 2, 1].map((n) => (
+              <>
+                <input type="radio" name="calificacion" id={`est-${n}`} value={n} required />
+                <label for={`est-${n}`} title={`${n} ${n === 1 ? 'estrella' : 'estrellas'}`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={estrella} /></svg>
+                  <span class="visually-hidden">{n} {n === 1 ? 'estrella' : 'estrellas'}</span>
+                </label>
+              </>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <label class="campo">
+        <span>Tu reseña</span>
+        <textarea name="texto" rows="5" maxlength="600" placeholder="La subida, el tercer tiempo, el yogur de fruta…" required></textarea>
+        <small class="campo__cont"><span data-cont>0</span>/600</small>
+      </label>
+
+      <!-- Campo trampa para bots: las personas no lo ven -->
+      <input class="trampa" type="text" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <p class="resenas__aviso" role="status" data-aviso hidden></p>
+
+      <button class="btn btn--sun resenas__enviar" type="submit">
+        Publicar reseña
+        <span class="btn__arrow"><Icon name="arrow-right" size={18} /></span>
+      </button>
+      <p class="resenas__nota">Se publica con tu nombre y la fecha. No pidas ni compartas datos personales.</p>
+    </form>
+
+    <div class="resenas__lista-wrap">
+      <div class="resenas__resumen" data-resumen hidden>
+        <strong data-prom>0</strong>
+        <span class="resenas__estrellas" data-prom-est aria-hidden="true"></span>
+        <span data-total>0 reseñas</span>
+      </div>
+      <ul class="resenas__lista" data-lista aria-live="polite"></ul>
+      <p class="resenas__vacio" data-vacio>Cargando reseñas…</p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .resenas {
+    padding: clamp(56px, 8vw, 104px) 0 0;
+    scroll-margin-top: 100px;
+  }
+  .resenas__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 18px 48px;
+    align-items: start;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .resenas__head p {
+    max-width: 56ch;
+    color: var(--ink-2);
+    font-size: 1.1rem;
+  }
+  .resenas__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: start;
+  }
+
+  /* ---------- Formulario ---------- */
+  .resenas__form {
+    position: sticky;
+    top: 110px;
+    display: grid;
+    gap: 16px;
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: 24px;
+    background: var(--blue);
+    color: #fff;
+  }
+  .resenas__form h3 {
+    color: #fff;
+    font-family: var(--font-sport);
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .campo {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .campo legend {
+    padding: 0;
+    margin-bottom: 6px;
+  }
+  .campo input[type='text'],
+  .campo textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 500 1rem/1.4 var(--font-body);
+  }
+  .campo textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  .campo input:focus-visible,
+  .campo textarea:focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 1px;
+  }
+  .campo__cont {
+    justify-self: end;
+    color: var(--ink-on-blue-2);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .trampa {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  /* Estrellas: se rellenan hasta la elegida (orden inverso con row-reverse) */
+  .estrellas__fila {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .estrellas input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .estrellas label {
+    display: block;
+    cursor: pointer;
+  }
+  .estrellas svg {
+    display: block;
+    width: 38px;
+    height: 38px;
+    fill: transparent;
+    stroke: #fff;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    transition: fill 0.15s ease, transform 0.25s var(--ease-out);
+  }
+  .estrellas label:hover svg,
+  .estrellas label:hover ~ label svg,
+  .estrellas input:checked ~ label svg {
+    fill: var(--orange);
+    stroke: var(--orange);
+  }
+  .estrellas label:hover svg {
+    transform: scale(1.12);
+  }
+  .estrellas input:focus-visible + label svg {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .resenas__aviso {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.16);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .resenas__aviso.is-error {
+    background: var(--orange);
+    color: var(--on-orange-ink);
+  }
+  .resenas__enviar {
+    justify-self: start;
+    border: 0;
+    cursor: pointer;
+  }
+  .resenas__enviar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .resenas__nota {
+    color: var(--ink-on-blue-2);
+    font-size: 0.85rem;
+  }
+
+  /* ---------- Lista tipo blog ---------- */
+  .resenas__resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 16px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: var(--blue-soft);
+    color: var(--ink-2);
+  }
+  .resenas__resumen strong {
+    color: var(--blue);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .resenas__lista {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .resena {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 6px 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--orange);
+    border-radius: 18px;
+    background: #fff;
+    animation: resena-in 0.5s var(--ease-out) both;
+  }
+  .resena:nth-child(even) {
+    border-left-color: var(--blue);
+  }
+  @keyframes resena-in {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+  .resena__avatar {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .resena:nth-child(even) .resena__avatar {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+  .resena__cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+  }
+  .resena__nombre {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .resena__fecha {
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+  .resena__texto {
+    grid-column: 2;
+    margin: 4px 0 0;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .resenas__estrellas,
+  .resena__est {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .resenas__estrellas svg,
+  .resena__est svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--line);
+  }
+  .resenas__estrellas svg.on,
+  .resena__est svg.on {
+    fill: var(--orange);
+  }
+  .resenas__vacio {
+    padding: 28px;
+    border: 2px dashed var(--line);
+    border-radius: 18px;
+    color: var(--ink-2);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .resenas__head,
+    .resenas__layout {
+      grid-template-columns: 1fr;
+    }
+    .resenas__form {
+      position: static;
+    }
+  }
+  @media (max-width: 480px) {
+    .resena {
+      grid-template-columns: 1fr;
+    }
+    .resena__texto {
+      grid-column: 1;
+    }
+  }
+</style>
+
+<script>
+  const ESTRELLA = 'M12 2.8l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.6l-5.9 3.2 1.2-6.5L2.5 9.7l6.6-.9z';
+  const ns = 'http://www.w3.org/2000/svg';
+
+  type Resena = { id: string; nombre: string; calificacion: number; texto: string; fecha: string };
+
+  const estrellas = (n: number) => {
+    const caja = document.createElement('span');
+    for (let i = 1; i <= 5; i++) {
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      if (i <= Math.round(n)) svg.classList.add('on');
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', ESTRELLA);
+      svg.appendChild(p);
+      caja.appendChild(svg);
+    }
+    return caja.innerHTML;
+  };
+
+  const fecha = (iso: string) =>
+    new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  document.querySelectorAll<HTMLElement>('[data-resenas]').forEach((root) => {
+    const lista = root.querySelector<HTMLElement>('[data-lista]')!;
+    const vacio = root.querySelector<HTMLElement>('[data-vacio]')!;
+    const resumen = root.querySelector<HTMLElement>('[data-resumen]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const aviso = root.querySelector<HTMLElement>('[data-aviso]')!;
+    const cont = root.querySelector<HTMLElement>('[data-cont]')!;
+    const boton = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+    const tarjeta = (r: Resena) => {
+      const li = document.createElement('li');
+      li.className = 'resena';
+      const av = document.createElement('span');
+      av.className = 'resena__avatar';
+      av.setAttribute('aria-hidden', 'true');
+      av.textContent = r.nombre.trim().charAt(0).toUpperCase();
+      const cuerpo = document.createElement('div');
+      cuerpo.className = 'resena__cab';
+      const nom = document.createElement('span');
+      nom.className = 'resena__nombre';
+      nom.textContent = r.nombre;
+      const fe = document.createElement('time');
+      fe.className = 'resena__fecha';
+      fe.dateTime = r.fecha;
+      fe.textContent = fecha(r.fecha);
+      const est = document.createElement('span');
+      est.className = 'resena__est';
+      est.setAttribute('role', 'img');
+      est.setAttribute('aria-label', `${r.calificacion} de 5 estrellas`);
+      est.innerHTML = estrellas(r.calificacion);
+      const izq = document.createElement('div');
+      izq.append(nom, document.createElement('br'), est);
+      cuerpo.append(izq, fe);
+      const txt = document.createElement('p');
+      txt.className = 'resena__texto';
+      txt.textContent = r.texto;
+      li.append(av, cuerpo, txt);
+      return li;
+    };
+
+    const pintar = (resenas: Resena[], configurado = true) => {
+      lista.replaceChildren(...resenas.map(tarjeta));
+      vacio.hidden = resenas.length > 0;
+      resumen.hidden = resenas.length === 0;
+      if (!resenas.length) {
+        vacio.textContent = configurado
+          ? 'Aún no hay reseñas. Sé la primera persona en contar cómo te fue.'
+          : 'Las reseñas se activarán muy pronto.';
+        return;
+      }
+      const prom = resenas.reduce((s, r) => s + r.calificacion, 0) / resenas.length;
+      root.querySelector('[data-prom]')!.textContent = prom.toLocaleString('es-CO', { maximumFractionDigits: 1 });
+      root.querySelector('[data-prom-est]')!.innerHTML = estrellas(prom);
+      root.querySelector('[data-total]')!.textContent = `${resenas.length} ${resenas.length === 1 ? 'reseña' : 'reseñas'}`;
+    };
+
+    const cargar = async () => {
+      try {
+        const r = await fetch('/api/resenas');
+        const d = (await r.json()) as { configurado: boolean; resenas: Resena[] };
+        pintar(d.resenas, d.configurado);
+      } catch {
+        vacio.hidden = false;
+        vacio.textContent = 'No pudimos cargar las reseñas. Recarga la página en un momento.';
+      }
+    };
+
+    const decir = (msg: string, error = false) => {
+      aviso.hidden = false;
+      aviso.textContent = msg;
+      aviso.classList.toggle('is-error', error);
+    };
+
+    form.texto.addEventListener('input', () => (cont.textContent = String(form.texto.value.length)));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const datos = new FormData(form);
+      const cuerpo = {
+        nombre: String(datos.get('nombre') ?? ''),
+        calificacion: Number(datos.get('calificacion') ?? 0),
+        texto: String(datos.get('texto') ?? ''),
+        sitio: String(datos.get('sitio') ?? ''),
+      };
+      if (cuerpo.nombre.trim().length < 2) return decir('Escribe tu nombre (mínimo 2 letras).', true);
+      if (!cuerpo.calificacion) return decir('Elige de 1 a 5 estrellas.', true);
+      if (cuerpo.texto.trim().length < 10) return decir('Cuéntanos un poco más (mínimo 10 letras).', true);
+
+      boton.disabled = true;
+      decir('Publicando…');
+      try {
+        const r = await fetch('/api/resenas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cuerpo),
+        });
+        const d = (await r.json()) as { ok?: boolean; error?: string };
+        if (!r.ok) return decir(d.error ?? 'No pudimos publicar tu reseña.', true);
+        form.reset();
+        cont.textContent = '0';
+        decir('¡Gracias! Tu reseña ya está publicada.');
+        await cargar();
+      } catch {
+        decir('No pudimos publicar tu reseña. Revisa tu conexión e inténtalo de nuevo.', true);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    cargar();
+  });
+</script>

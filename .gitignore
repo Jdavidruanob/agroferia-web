@@ -11,3 +11,7 @@ dist
 /Screenshot From *.png
 /WhatsApp Image *.jpeg
 /wikiloc-ruta-original.jpeg
+
+# Reseñas guardadas en local (solo desarrollo)
+.data/
+.vercel/

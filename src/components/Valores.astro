@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import goteoNaranja from '../assets/marca/goteo-naranja.png';
+import { valores } from '../data/valores';
+---
+
+<section class="container valores-wrap" aria-labelledby="valores-title">
+  <div class="valores">
+    <div class="valores__head">
+      <h2 id="valores-title">Lo que nos mueve</h2>
+      <p class="valores__lema">“Uno para todos y todos para uno”</p>
+      <p class="valores__texto">
+        Seis valores que guían cómo decidimos, cómo repartimos y cómo tratamos a quien nos compra. Son los mismos desde el
+        primer día de la asociación.
+      </p>
+    </div>
+
+    <ol class="valores__grid">
+      {
+        valores.map((v, i) => (
+          <li class="valor">
+            <span class="valor__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="valor__icono"><Icon name={v.icono} size={30} strokeWidth={2} /></span>
+            <h3>{v.nombre}</h3>
+            <p>{v.texto}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <Image class="drip" src={goteoNaranja} alt="" widths={[800, 1600]} sizes="(max-width: 1180px) 100vw, 1180px" />
+</section>
+
+<style>
+  .valores-wrap {
+    padding-top: clamp(48px, 7vw, 96px);
+  }
+  .valores {
+    display: grid;
+    gap: clamp(28px, 4vw, 48px);
+    padding: clamp(32px, 5vw, 64px);
+    border-radius: var(--r-frame) var(--r-frame) 0 0;
+    background: var(--orange);
+    color: var(--on-orange-ink);
+  }
+  .valores__head {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+  }
+  .valores h2 {
+    color: var(--on-orange);
+    font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+    line-height: 1;
+  }
+  .valores__lema {
+    color: var(--on-orange);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .valores__texto {
+    max-width: 58ch;
+    font-size: 1.08rem;
+  }
+  .valores__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .valor {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 26px 24px 28px;
+    border-radius: 22px;
+    background: #fff;
+    overflow: hidden;
+    transition: transform 0.4s var(--ease-out), box-shadow 0.3s ease;
+  }
+  .valor:nth-child(3n + 2) {
+    background: var(--blue);
+    color: var(--ink-on-blue-2);
+  }
+  .valor:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 36px -22px rgb(17 24 39 / 0.55);
+  }
+  .valor__num {
+    position: absolute;
+    top: 6px;
+    right: 16px;
+    color: var(--orange);
+    font-family: var(--font-display);
+    font-size: 4.6rem;
+    font-weight: 800;
+    line-height: 1;
+    opacity: 0.9;
+  }
+  .valor:nth-child(3n + 2) .valor__num {
+    color: rgb(255 255 255 / 0.16);
+  }
+  .valor__icono {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+  }
+  .valor:nth-child(3n + 2) .valor__icono {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+  .valor h3 {
+    margin-top: 6px;
+    color: var(--blue);
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    line-height: 1.1;
+  }
+  .valor:nth-child(3n + 2) h3 {
+    color: #fff;
+  }
+  .valor p {
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  .valor:nth-child(3n + 2) p {
+    color: var(--ink-on-blue-2);
+  }
+  @media (max-width: 960px) {
+    .valores__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .valor:nth-child(3n + 2) {
+      background: #fff;
+      color: inherit;
+    }
+    .valor:nth-child(3n + 2) .valor__num { color: var(--orange); }
+    .valor:nth-child(3n + 2) .valor__icono { background: var(--blue); color: #fff; }
+    .valor:nth-child(3n + 2) h3 { color: var(--blue); }
+    .valor:nth-child(3n + 2) p { color: var(--ink-2); }
+    .valor:nth-child(even) {
+      background: var(--blue);
+    }
+    .valor:nth-child(even) .valor__num { color: rgb(255 255 255 / 0.16); }
+    .valor:nth-child(even) .valor__icono { background: var(--orange); color: var(--on-orange); }
+    .valor:nth-child(even) h3 { color: #fff; }
+    .valor:nth-child(even) p { color: var(--ink-on-blue-2); }
+  }
+  @media (max-width: 600px) {
+    .valores {
+      padding: 28px 18px 32px;
+    }
+    .valores__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -39,15 +39,6 @@ const impacto = [
   },
 ] as const;
 
-const valores = [
-  ['Positivismo', 'Vemos en las crisis una oportunidad para aprender como asociación.'],
-  ['Igualdad', 'Los mismos derechos, voz y beneficios sin importar género, edad o etnia.'],
-  ['Tolerancia', 'Escuchamos al otro y valoramos opiniones distintas.'],
-  ['Sinceridad', 'Decimos lo que pensamos, con claridad y respeto.'],
-  ['Responsabilidad', 'Cumplimos lo que asumimos, en lo personal y en lo colectivo.'],
-  ['Solidaridad', 'Somos una sola familia campesina: “uno para todos y todos para uno”.'],
-];
-
 const instituciones = [
   'Alquería',
   'SENA',
@@ -227,22 +218,9 @@ const instituciones = [
   </section>
 
   <!-- ============ VALORES + INSTITUCIONES ============ -->
-  <section class="container valores" aria-labelledby="val-title">
-    <div>
-      <h2 id="val-title">Nuestros valores</h2>
-      <dl class="vals">
-        {
-          valores.map(([v, d]) => (
-            <div>
-              <dt>{v}</dt>
-              <dd>{d}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
+  <section class="container valores" aria-labelledby="inst-title">
     <div class="inst">
-      <h2 class="inst__title">Instituciones que nos acompañan</h2>
+      <h2 id="inst-title" class="inst__title">Instituciones que nos acompañan</h2>
       <p>Entidades comerciales, de formación y de transición energética que han acompañado a la asociación.</p>
       <ul>
         {instituciones.map((a) => <li>{a}</li>)}
@@ -616,7 +594,7 @@ const instituciones = [
   /* ---------- Valores e instituciones ---------- */
   .valores {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: 1fr;
     gap: clamp(32px, 6vw, 80px);
     padding-bottom: clamp(56px, 8vw, 104px);
   }
