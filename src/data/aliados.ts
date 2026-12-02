@@ -57,3 +57,59 @@ export const necesidades: Necesidad[] = [
     productos: ['termo-plegable'],
   },
 ];
+
+/**
+ * Posibles aliados y lo que gana cada uno (fuente: "REGISTRO GRUPAL - AGROFERIA (5)").
+ * Son propuestas, no alianzas firmadas.
+ */
+export interface PosibleAliado {
+  producto: string;
+  nombre: string;
+  /** Una línea: lo que recibe Agroferia. */
+  agroferia: string;
+  /** Lo que obtiene el aliado, en frases cortas. */
+  obtiene: { icono: 'store' | 'heart' | 'award' | 'users' | 'sprout'; texto: string }[];
+}
+
+export const posibles: PosibleAliado[] = [
+  {
+    producto: 'Arequipe',
+    nombre: 'Levapan',
+    agroferia: 'Arequipe de repostería con ficha técnica, listo y con envío a todo el país.',
+    obtiene: [
+      { icono: 'store', texto: 'Un cliente nuevo con compras recurrentes' },
+      { icono: 'heart', texto: 'Su ingrediente en un producto de mujeres campesinas, con origen trazable' },
+      { icono: 'sprout', texto: 'Aprende cómo lo usa una organización rural' },
+    ],
+  },
+  {
+    producto: 'Dulce de guayaba',
+    nombre: 'Fruticol',
+    agroferia: 'Varias presentaciones para escalar de a poco, con ingredientes del Valle.',
+    obtiene: [
+      { icono: 'store', texto: 'Un pedido pequeño que puede crecer con la línea' },
+      { icono: 'heart', texto: 'Su guayaba llega a ciclistas de la zona con sello campesino' },
+      { icono: 'award', texto: 'Reputación ligada a lo sostenible y local' },
+    ],
+  },
+  {
+    producto: 'Panelita de leche',
+    nombre: 'Dulces Rinconcito',
+    agroferia: 'Panelita con registro sanitario y ficha técnica, de 10 a 250 g y 60 días de vida útil.',
+    obtiene: [
+      { icono: 'store', texto: 'Una compra por volumen' },
+      { icono: 'heart', texto: 'Su panelita junto al queso de una asociación campesina' },
+      { icono: 'users', texto: 'Alianza con otra forma de producir y repartir el valor' },
+    ],
+  },
+  {
+    producto: 'Granola',
+    nombre: 'Granero local',
+    agroferia: 'Compra cercana, sin fletes y por costal.',
+    obtiene: [
+      { icono: 'store', texto: 'Una venta recurrente y segura' },
+      { icono: 'heart', texto: 'De proveedor anónimo a aliado visible de su zona' },
+      { icono: 'users', texto: 'Parte de una propuesta que los vecinos reconocen' },
+    ],
+  },
+];

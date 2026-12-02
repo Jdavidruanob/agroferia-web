@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { necesidades } from '../data/aliados';
+import { necesidades, posibles } from '../data/aliados';
 import { productos, productoUrl } from '../data/productos';
 import { correo, whatsapp, waUrl } from '../data/contacto';
 
@@ -50,6 +50,35 @@ const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
         })
       }
     </ul>
+
+    <div class="posibles" aria-labelledby="posibles-title">
+      <div class="posibles__head">
+        <h3 id="posibles-title">Posibles aliados y lo que gana cada uno</h3>
+        <p>Una alianza solo funciona si gana quien la hace. Esto es lo que proponemos.</p>
+      </div>
+      <ul class="posibles__grid">
+        {
+          posibles.map((p, i) => (
+            <li class:list={['posible', i % 2 ? 'posible--orange' : 'posible--blue']}>
+              <div class="posible__cab">
+                <span class="posible__prod">{p.producto}</span>
+                <strong>{p.nombre}</strong>
+              </div>
+              <p class="posible__label">El aliado obtiene</p>
+              <ul class="posible__lista">
+                {p.obtiene.map((o) => (
+                  <li>
+                    <span class="posible__icono"><Icon name={o.icono} size={18} strokeWidth={2} /></span>
+                    {o.texto}
+                  </li>
+                ))}
+              </ul>
+              <p class="posible__agro"><Icon name="arrow-right" size={14} /> <span><b>Para Agroferia:</b> {p.agroferia}</span></p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
 
     <div class="aliados__cta">
       <div>
@@ -178,6 +207,119 @@ const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
   }
   .aliado__prods a:hover {
     border-color: var(--blue);
+  }
+
+  /* ---------- Posibles aliados y lo que gana cada uno ---------- */
+  .posibles {
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  .posibles__head h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    line-height: 1.15;
+  }
+  .posibles__head p {
+    margin-top: 6px;
+    color: var(--ink-2);
+  }
+  .posibles__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .posible {
+    --accent: var(--blue);
+    --accent-ink: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+    border-radius: 22px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .posible--orange {
+    --accent: var(--orange);
+    --accent-ink: var(--on-orange-ink);
+  }
+  .posible__cab {
+    display: grid;
+    gap: 6px;
+    padding: 22px 22px 0;
+  }
+  .posible__prod {
+    justify-self: start;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--blue);
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .posible__cab strong {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    line-height: 1.05;
+  }
+  .posible--orange .posible__cab strong {
+    color: var(--on-orange);
+  }
+  .posible__label {
+    padding: 0 22px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .posible__lista {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0 16px;
+    list-style: none;
+  }
+  .posible__lista li {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px 9px 9px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.93rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .posible__icono {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+  }
+  .posible--orange .posible__icono {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+  .posible__agro {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    gap: 8px;
+    margin-top: auto;
+    padding: 12px 22px 18px;
+    border-top: 1px solid color-mix(in srgb, var(--accent-ink) 22%, transparent);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .posible__agro :global(svg) {
+    margin-top: 3px;
   }
 
   .aliados__cta {
