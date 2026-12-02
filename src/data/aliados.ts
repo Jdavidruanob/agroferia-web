@@ -1,54 +1,59 @@
 /**
- * Aliados de Agroferia: productores y marcas que colaboran en la elaboración de ciertos productos.
- *
- * PENDIENTE: son tarjetas de ejemplo. Para cada aliado real, reemplazar `nombre`, `aporte` y
- * `descripcion`, y poner su logo o foto en `public/aliados/` con la ruta en `logo`
- * (p. ej. logo: '/aliados/trapiche-el-cedro.png'). Mientras `logo` esté vacío se muestra el ícono.
+ * Panorama de aliados por necesidad (fuente: "REGISTRO GRUPAL - AGROFERIA", 2 págs.).
+ * No son aliados confirmados: son los proveedores que Agroferia está buscando para sus productos.
+ * Las fotos en src/assets/aliados/ son de referencia del documento original.
  * `productos` usa los slugs de src/data/productos.ts.
  */
-export interface Aliado {
-  nombre: string;
-  /** Qué aporta, en dos o tres palabras (va en la etiqueta naranja). */
-  aporte: string;
-  descripcion: string;
-  logo?: string;
-  /** Ícono de respaldo mientras no hay logo (nombre de src/components/icons.ts). */
-  icono: 'sun' | 'droplet' | 'heart' | 'leaf';
+export interface Necesidad {
+  id: string;
+  titulo: string;
+  /** Aliado que se busca. */
+  busca: string;
+  /** Productos que lo necesitan. */
   productos: string[];
-  enlace?: string;
 }
 
-export const aliados: Aliado[] = [
+export const necesidades: Necesidad[] = [
   {
-    nombre: 'Nombre del aliado frutero',
-    aporte: 'Frutas de temporada',
-    descripcion:
-      'Finca o asociación vecina que cosecha la fruta de cada temporada. La recibimos fresca para los yogures, el doypack y el batido.',
-    icono: 'sun',
-    productos: ['yogur-natural-frutas', 'doypack-yogur-griego', 'batido-smoothie'],
+    id: 'complementarios',
+    titulo: 'Productos complementarios',
+    busca: 'Proveedores de alimentos.',
+    productos: ['snack-queso-relleno', 'snack-panelita-quesillo', 'cuchareable'],
   },
   {
-    nombre: 'Nombre del trapiche aliado',
-    aporte: 'Panela de caña',
-    descripcion:
-      'Trapiche panelero de la región que nos provee la panela con la que se cocina la panelita de leche.',
-    icono: 'droplet',
-    productos: ['snack-panelita-quesillo'],
+    id: 'empacado-vacio',
+    titulo: 'Empacado al vacío',
+    busca: 'Servicio de empacado al vacío.',
+    productos: ['snack-queso-relleno', 'snack-panelita-quesillo', 'queso-campesino', 'quesillo'],
   },
   {
-    nombre: 'Nombre del aliado de dulces',
-    aporte: 'Arequipe y bocadillo',
-    descripcion:
-      'Productores artesanales de arequipe y bocadillo de guayaba para el relleno del snack de queso y las mermeladas de los postres.',
-    icono: 'heart',
-    productos: ['snack-queso-relleno', 'postres'],
+    id: 'vasos-ecologicos',
+    titulo: 'Vasos ecológicos para consumo inmediato',
+    busca: 'Proveedor de vasos de cartón o compostables con tapa.',
+    productos: ['batido-smoothie', 'yogur-frutas-temporada'],
   },
   {
-    nombre: 'Nombre del aliado de empaques',
-    aporte: 'Empaques ecológicos',
-    descripcion:
-      'Marca que fabrica los vasos ecológicos y el termo plegable de la dinámica de puntos de Pal’ Arranque.',
-    icono: 'leaf',
-    productos: ['yogur-frutas-temporada', 'termo-plegable'],
+    id: 'envases-tarro',
+    titulo: 'Envases tipo tarro con tapa',
+    busca: 'Proveedores de envases.',
+    productos: ['postres', 'cuchareable'],
+  },
+  {
+    id: 'botellas-yogur',
+    titulo: 'Botellas para yogur',
+    busca: 'Proveedor de botellas plásticas para lácteos.',
+    productos: ['yogur-natural-frutas', 'yogur-griego-artesanal'],
+  },
+  {
+    id: 'doypack-tubo',
+    titulo: 'Doypack tipo tubo',
+    busca: 'Fabricante de bolsas flexibles con boquilla, en formato alto y angosto.',
+    productos: ['doypack-yogur-griego'],
+  },
+  {
+    id: 'termos-plegables',
+    titulo: 'Termos plegables personalizados',
+    busca: 'Proveedor de artículos promocionales o importador de termos de silicona, con personalización de la manilla.',
+    productos: ['termo-plegable'],
   },
 ];

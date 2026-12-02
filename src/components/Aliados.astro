@@ -1,43 +1,43 @@
 ---
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { aliados } from '../data/aliados';
+import { necesidades } from '../data/aliados';
 import { productos, productoUrl } from '../data/productos';
+import { correo, whatsapp, waUrl } from '../data/contacto';
 
+const fotos = import.meta.glob<ImageMetadata>('../assets/aliados/*.jpg', { eager: true, import: 'default' });
+const foto = (id: string) => Object.entries(fotos).find(([ruta]) => ruta.endsWith(`/${id}.jpg`))?.[1];
 const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
 ---
 
 <section id="aliados" class="section aliados" aria-labelledby="aliados-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="aliados-title">Nuestros aliados</h2>
+      <h2 id="aliados-title">Panorama de aliados por necesidad</h2>
       <p>
-        Productores y marcas de la región que ponen su parte en algunos de nuestros productos. Lo que no sale de La Feria lo
-        traemos de gente que trabaja como nosotros.
+        Para crecer necesitamos manos que hagan lo que nosotros no hacemos. Estas son las piezas que estamos buscando y los
+        productos que dependen de cada una. Si lo que haces encaja, queremos conocerte.
       </p>
     </div>
 
     <ul class="aliados__grid">
       {
-        aliados.map((a, i) => (
-          <li class:list={['aliado', i % 2 ? 'aliado--orange' : 'aliado--blue']}>
-            <div class="aliado__logo">
-              {/* PENDIENTE: logo o foto del aliado en src/data/aliados.ts (campo logo) */}
-              {a.logo ? (
-                <img src={a.logo} alt={`Logo de ${a.nombre}`} loading="lazy" />
-              ) : (
-                <span class="aliado__ph" aria-hidden="true">
-                  <Icon name={a.icono} size={34} />
-                  <small>Logo del aliado</small>
-                </span>
-              )}
-            </div>
-            <div class="aliado__body">
-              <span class="aliado__aporte">{a.aporte}</span>
-              <h3 class="aliado__name">{a.nombre}</h3>
-              <p class="aliado__desc">{a.descripcion}</p>
-              <p class="aliado__prods-label">Colabora en</p>
+        necesidades.map((n, i) => {
+          const img = foto(n.id);
+          return (
+            <li class:list={['aliado', i % 2 ? 'aliado--orange' : 'aliado--blue']}>
+              <div class="aliado__foto">
+                {img && <Image src={img} alt="" widths={[240, 480]} sizes="150px" />}
+              </div>
+              <span class="aliado__busca-tag">Se busca</span>
+              <h3 class="aliado__name">{n.titulo}</h3>
+              <p class="aliado__tipo">
+                <strong>Aliado que buscamos</strong>
+                {n.busca}
+              </p>
+              <p class="aliado__prods-label">Lo necesitan</p>
               <ul class="aliado__prods">
-                {a.productos
+                {n.productos
                   .filter((s) => porSlug[s])
                   .map((s) => (
                     <li>
@@ -45,11 +45,32 @@ const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
                     </li>
                   ))}
               </ul>
-            </div>
-          </li>
-        ))
+            </li>
+          );
+        })
       }
     </ul>
+
+    <div class="aliados__cta">
+      <div>
+        <h3>¿Ofreces alguno de estos servicios o productos?</h3>
+        <p>Escríbenos y cuéntanos qué haces, en qué cantidades y desde dónde. Respondemos por WhatsApp o correo.</p>
+      </div>
+      <div class="aliados__cta-btns">
+        <a
+          class="btn btn--sun"
+          href={waUrl(whatsapp.principal.numero, 'Hola Agroferia, quiero proponerme como aliado.')}
+          target="_blank"
+          rel="noopener"
+        >
+          Escribir por WhatsApp
+          <span class="btn__arrow"><Icon name="whatsapp" size={18} /></span>
+        </a>
+        <a class="aliados__correo" href={`mailto:${correo}?subject=Quiero ser aliado de Agroferia`}>
+          <Icon name="mail" size={18} /> {correo}
+        </a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -69,9 +90,11 @@ const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
     --accent: var(--blue);
     --accent-soft: var(--blue-soft);
     --accent-ink: #fff;
+    position: relative;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    gap: 8px;
+    padding: 24px 20px 22px;
     border: 1px solid var(--line);
     border-top: 5px solid var(--accent);
     border-radius: var(--r-card);
@@ -87,65 +110,45 @@ const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
     transform: translateY(-3px);
     box-shadow: 0 18px 36px -22px rgb(17 24 39 / 0.35);
   }
-  .aliado__logo {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 9;
-    padding: 18px;
+  .aliado__foto {
+    width: 132px;
+    height: 132px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    border: 5px solid var(--accent);
+    overflow: hidden;
     background: var(--accent-soft);
   }
-  .aliado__logo img {
-    max-width: 70%;
-    max-height: 100%;
-    object-fit: contain;
+  .aliado__foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
-  .aliado__ph {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    color: var(--blue);
-  }
-  .aliado__ph :global(svg) {
-    display: block;
-    padding: 18px;
-    width: 72px;
-    height: 72px;
-    border: 2px dashed currentColor;
-    border-radius: 50%;
-    background: #fff;
-    box-sizing: border-box;
-  }
-  .aliado__ph small {
-    color: var(--ink-2);
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-  .aliado__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px 20px 22px;
-  }
-  .aliado__aporte {
+  .aliado__busca-tag {
     align-self: flex-start;
-    padding: 4px 11px;
+    padding: 3px 11px;
     border-radius: 999px;
     background: var(--accent);
     color: var(--accent-ink);
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
   .aliado__name {
-    margin-top: 4px;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
   }
-  .aliado__desc {
+  .aliado__tipo {
     color: var(--ink-2);
-    font-size: 0.94rem;
-    line-height: 1.55;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .aliado__tipo strong {
+    display: block;
+    color: var(--ink);
+    font-size: 0.8rem;
   }
   .aliado__prods-label {
     margin-top: auto;
@@ -175,5 +178,41 @@ const porSlug = Object.fromEntries(productos.map((p) => [p.slug, p]));
   }
   .aliado__prods a:hover {
     border-color: var(--blue);
+  }
+
+  .aliados__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    margin-top: 24px;
+    padding: clamp(24px, 3vw, 36px);
+    border-radius: var(--r-frame);
+    background: var(--blue);
+    color: var(--ink-on-blue-2);
+  }
+  .aliados__cta h3 {
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    line-height: 1.2;
+  }
+  .aliados__cta p {
+    max-width: 52ch;
+    margin-top: 6px;
+  }
+  .aliados__cta-btns {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .aliados__correo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-weight: 600;
+    word-break: break-all;
   }
 </style>
