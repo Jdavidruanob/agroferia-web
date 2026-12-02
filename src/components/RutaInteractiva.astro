@@ -13,6 +13,8 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import ciclista from '../assets/marca/personaje-pal-arranque.png';
 import celebracion from '../assets/marca/celebracion-lo-lograste.png';
+import { productos, productoUrl } from '../data/productos';
+import { fotosDe } from '../data/fotos';
 
 type Tipo = 'inicio' | 'natural' | 'turistico' | 'meta';
 const puntos: { x: number; y: number; tipo: Tipo; nombre: string; km: string; alt: string; texto: string }[] = [
@@ -54,6 +56,16 @@ const fmtKm = (n: number) => `${n.toLocaleString('es-CO', { maximumFractionDigit
 const datos = JSON.stringify({ inicio, segmentos, tramos, puntos: puntos.map((p) => ({ ...p, tipoLabel: tipoLabel[p.tipo] })) });
 const W = 1000;
 const H = 600;
+
+// Recomendación en cada parada (puntos 2 a 7), de lo más pequeño a lo más grande.
+const recomendados = [
+  { slug: 'snack-panelita-quesillo', tam: '50 g', frase: 'Liviano para arrancar: dulce de panelita con quesillo.' },
+  { slug: 'snack-queso-relleno', tam: '70 g', frase: 'Salado y dulce para la primera subida.' },
+  { slug: 'doypack-yogur-griego', tam: '120 g', frase: 'Yogur griego para tomar sin bajarte de la bici.' },
+  { slug: 'cuchareable', tam: '200 g', frase: 'Yogur, mermelada y granola para sentarte a descansar.' },
+  { slug: 'yogur-frutas-temporada', tam: '200 g', frase: 'Yogur con fruta de temporada, bien frío.' },
+  { slug: 'batido-smoothie', tam: '350 ml', frase: 'El batido grande que te espera en la meta.' },
+].map((r) => ({ ...r, producto: productos.find((p) => p.slug === r.slug)!, foto: fotosDe(r.slug)[0] }));
 ---
 
 <section id="mapa" class="container mapa" aria-labelledby="mapa-title" data-mapa>
@@ -124,6 +136,30 @@ const H = 600;
         style={`left:${(puntos[0].x / W) * 100}%;top:${(puntos[0].y / H) * 100}%`}
       />
       <div class="mapa__confeti" data-confeti aria-hidden="true"></div>
+
+      <!-- Recomendación de producto en cada parada: sale de la vaca como un globo y crece con cada tramo -->
+      <div class="reco__splash" data-splash aria-hidden="true"></div>
+      <div class="reco" data-reco role="status" hidden>
+        <button type="button" class="reco__x" data-reco-cerrar aria-label="Cerrar recomendación">
+          <Icon name="close" size={14} />
+        </button>
+        {
+          recomendados.map((r, i) => (
+            <article class="reco__card" data-card={i} hidden style={`--img:${84 + i * 18}px`}>
+              {r.foto && <Image class="reco__img" src={r.foto} alt={r.producto.nombre} widths={[200, 400]} sizes="180px" />}
+              <div class="reco__txt">
+                <span class="reco__chip">Para este tramo · {r.tam}</span>
+                <strong>{r.producto.nombre}</strong>
+                <span class="reco__frase">{r.frase}</span>
+                <a href={productoUrl(r.producto)}>
+                  Ver producto <Icon name="arrow-right" size={14} />
+                </a>
+              </div>
+            </article>
+          ))
+        }
+        <span class="reco__tiempo" aria-hidden="true"></span>
+      </div>
     </div>
 
     <div class="mapa__panel">
@@ -604,6 +640,145 @@ const H = 600;
     to { transform: translate(var(--x, 0px), 640px) rotate(var(--r, 360deg)); opacity: 0; }
   }
 
+  /* ---------- Recomendación por parada (globo que sale de la vaca) ---------- */
+  .reco {
+    --ancla: 50%;
+    position: absolute;
+    z-index: 6;
+    max-width: calc(100% - 12px);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 18px 34px -14px rgb(17 24 39 / 0.5), 0 0 0 2px var(--blue);
+  }
+  .reco::after {
+    content: '';
+    position: absolute;
+    left: var(--ancla);
+    width: 18px;
+    height: 18px;
+    margin-left: -9px;
+    background: #fff;
+    border-radius: 3px;
+    transform: rotate(45deg);
+    box-shadow: 2px 2px 0 0 var(--blue);
+  }
+  .reco--arriba::after {
+    bottom: -8px;
+  }
+  .reco--abajo::after {
+    top: -8px;
+    box-shadow: -2px -2px 0 0 var(--blue);
+  }
+  .reco__card {
+    display: grid;
+    grid-template-columns: var(--img) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    width: calc(var(--img) + 232px);
+    max-width: 100%;
+    padding: 12px 34px 14px 12px;
+  }
+  .reco__card :global(.reco__img) {
+    width: var(--img);
+    height: auto;
+    aspect-ratio: 337 / 276;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .reco__txt {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .reco__chip {
+    justify-self: start;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--on-orange-ink);
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+  .reco__txt strong {
+    color: var(--blue);
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .reco__frase {
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+  .reco__txt a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    justify-self: start;
+    margin-top: 2px;
+    color: var(--blue);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .reco__x {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .reco__tiempo {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--orange);
+    transform-origin: left center;
+  }
+  .reco__splash {
+    position: absolute;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .reco__splash :global(i) {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50% 50% 50% 0;
+    will-change: transform, opacity;
+  }
+  @media (max-width: 560px) {
+    .reco__card {
+      grid-template-columns: calc(var(--img) * 0.5) minmax(0, 1fr);
+      gap: 8px;
+      width: calc(var(--img) * 0.5 + 150px);
+      padding: 8px 26px 10px 8px;
+    }
+    .reco__card :global(.reco__img) {
+      width: calc(var(--img) * 0.5);
+    }
+    .reco__txt strong { font-size: 0.8rem; }
+    .reco__frase { display: none; }
+    .reco__chip { font-size: 0.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reco__tiempo { display: none; }
+  }
+
   /* ---------- Celebración (overlay modal) ---------- */
   .celebra {
     position: fixed;
@@ -838,6 +1013,13 @@ const H = 600;
     const celebra = root.querySelector<HTMLDialogElement>('[data-celebra]')!;
     const celebraConfeti = root.querySelector<HTMLElement>('[data-celebra-confeti]')!;
     let celebraTimer = 0;
+    const reco = root.querySelector<HTMLElement>('[data-reco]')!;
+    const cards = [...reco.querySelectorAll<HTMLElement>('[data-card]')];
+    const splash = root.querySelector<HTMLElement>('[data-splash]')!;
+    const canvas = root.querySelector<HTMLElement>('.mapa__canvas')!;
+    const tiempo = reco.querySelector<HTMLElement>('.reco__tiempo')!;
+    let recoTimer = 0;
+    let recoAnim: Animation | null = null;
 
     // Longitud acumulada del camino en cada punto.
     const total = progreso.getTotalLength();
@@ -861,6 +1043,95 @@ const H = 600;
       ciclista.style.left = `${(p.x / W) * 100}%`;
       ciclista.style.top = `${(p.y / H) * 100}%`;
       progreso.style.strokeDashoffset = `${total - l}`;
+    };
+
+    // ---------- Recomendación de producto en cada parada ----------
+    const cerrarReco = (animar = true) => {
+      window.clearTimeout(recoTimer);
+      if (reco.hidden) return;
+      recoAnim?.cancel();
+      if (!animar || reduce) {
+        reco.hidden = true;
+        return;
+      }
+      // Vuelve a meterse en la vaca
+      const a = reco.animate(
+        [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.05)', opacity: 0 }],
+        { duration: 220, easing: 'cubic-bezier(0.5, 0, 0.9, 0.4)', fill: 'forwards' },
+      );
+      recoAnim = a;
+      a.onfinish = () => {
+        reco.hidden = true;
+        a.cancel();
+      };
+    };
+
+    const gotasDeLeche = (x: number, y: number) => {
+      if (reduce) return;
+      splash.style.left = `${x}px`;
+      splash.style.top = `${y}px`;
+      splash.replaceChildren();
+      const colores = ['#ffffff', '#114a9b', '#f2ae30', '#dbe4f3'];
+      for (let i = 0; i < 14; i++) {
+        const g = document.createElement('i');
+        g.style.background = colores[i % colores.length];
+        g.style.boxShadow = '0 0 0 1.5px rgb(17 74 155 / 0.35)';
+        splash.appendChild(g);
+        const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
+        const r = 34 + Math.random() * 46;
+        g.animate(
+          [
+            { transform: 'translate(0, 0) scale(0.2) rotate(0deg)', opacity: 1 },
+            { transform: `translate(${Math.cos(ang) * r}px, ${Math.sin(ang) * r - 14}px) scale(1) rotate(${ang * 60}deg)`, opacity: 1, offset: 0.55 },
+            { transform: `translate(${Math.cos(ang) * r * 1.15}px, ${Math.sin(ang) * r + 16}px) scale(0.4) rotate(${ang * 90}deg)`, opacity: 0 },
+          ],
+          { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'forwards' },
+        ).finished.then(() => g.remove(), () => {});
+      }
+    };
+
+    const mostrarReco = () => {
+      const i = actual - 1;
+      if (i < 0 || i >= cards.length) return cerrarReco(false);
+      window.clearTimeout(recoTimer);
+      recoAnim?.cancel();
+      cards.forEach((c, k) => (c.hidden = k !== i));
+      reco.hidden = false;
+
+      const p = data.puntos[actual];
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      const px = (p.x / W) * cw;
+      const py = (p.y / H) * ch;
+      const rw = reco.offsetWidth;
+      const rh = reco.offsetHeight;
+      const hueco = 38; // distancia entre la vaca y el globo
+      const arriba = py - hueco - rh >= 6;
+      const left = Math.min(Math.max(px - rw / 2, 6), cw - rw - 6);
+      const top = arriba ? py - hueco - rh : Math.min(py + hueco, ch - rh - 6);
+      reco.style.left = `${left}px`;
+      reco.style.top = `${Math.max(top, 6)}px`;
+      reco.style.setProperty('--ancla', `${Math.min(Math.max(px - left, 22), rw - 22)}px`);
+      reco.classList.toggle('reco--arriba', arriba);
+      reco.classList.toggle('reco--abajo', !arriba);
+      reco.style.transformOrigin = `${px - left}px ${arriba ? rh + hueco : -hueco}px`;
+
+      if (!reduce) {
+        // Brota de la vaca: sale chiquito, se estira, rebota y se asienta
+        recoAnim = reco.animate(
+          [
+            { transform: 'scale(0.05, 0.05) rotate(-6deg)', opacity: 0 },
+            { transform: 'scale(1.12, 0.86) rotate(2deg)', opacity: 1, offset: 0.4 },
+            { transform: 'scale(0.94, 1.08) rotate(-1deg)', offset: 0.62 },
+            { transform: 'scale(1.03, 0.98)', offset: 0.82 },
+            { transform: 'scale(1, 1) rotate(0deg)', opacity: 1 },
+          ],
+          { duration: 750, easing: 'ease-out', fill: 'forwards' },
+        );
+        tiempo.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 6000, easing: 'linear', fill: 'forwards' });
+        gotasDeLeche(px, py - 12);
+      }
+      recoTimer = window.setTimeout(() => cerrarReco(), 6000);
     };
 
     const actualizar = () => {
@@ -887,6 +1158,8 @@ const H = 600;
       premio.hidden = !meta;
       info.hidden = meta;
       reset.hidden = !meta;
+      if (!meta && actual > 0) mostrarReco();
+      else cerrarReco(false);
       if (meta) {
         celebrar();
         window.clearTimeout(celebraTimer);
@@ -1017,6 +1290,7 @@ const H = 600;
       const t0 = performance.now();
       actual = destino;
       window.clearTimeout(celebraTimer);
+      cerrarReco(false);
       if (!premio.hidden) {
         premio.hidden = true;
         info.hidden = false;
@@ -1039,6 +1313,7 @@ const H = 600;
       anim = requestAnimationFrame(paso);
     };
 
+    reco.querySelector('[data-reco-cerrar]')!.addEventListener('click', () => cerrarReco());
     botones.forEach((b, i) => b.addEventListener('click', () => ir(i)));
     prev.addEventListener('click', () => ir(actual - 1));
     next.addEventListener('click', () => ir(actual + 1));
