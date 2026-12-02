@@ -79,7 +79,7 @@ const recomendados = [
 
   <div class="mapa__layout">
     <div class="mapa__canvas" style={`aspect-ratio:${W} / ${H}`}>
-      <svg class="mapa__svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+      <svg class="mapa__svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <!-- Paisaje: montañas y río (formas geométricas, sin ilustración) -->
         <polygon class="m1" points="0,600 0,330 120,250 230,300 360,160 470,235 600,70 720,190 830,130 1000,250 1000,600" />
         <polygon class="m2" points="0,600 0,440 150,370 300,430 430,330 560,400 700,300 850,380 1000,320 1000,600" />
@@ -981,7 +981,52 @@ const recomendados = [
     .punto__tip { display: none; }
     .mapa__rotulo { font-size: 0.62rem; transform: translate(-30%, 12px); }
     .mapa__rotulo--meta { transform: translate(-70%, 18px); }
-    .mapa :global(.mapa__ciclista) { width: 17%; }
+    .mapa :global(.mapa__ciclista) { width: 26%; }
+  }
+
+  /* Celular: lienzo más alto (la vaca y el camino se ven grandes) y panel compacto */
+  @media (max-width: 700px) {
+    .mapa__layout {
+      gap: 12px;
+    }
+    .mapa .mapa__canvas {
+      aspect-ratio: 1000 / 1000 !important;
+    }
+    .mapa__panel {
+      gap: 10px;
+      padding: 14px 16px 16px;
+      border-radius: 22px;
+    }
+    .progreso__txt {
+      font-size: 1.05rem;
+    }
+    .info h3 {
+      font-size: 1.15rem;
+    }
+    .info__datos {
+      margin-top: 2px;
+      font-size: 0.85rem;
+    }
+    .info__tramo {
+      display: none;
+    }
+    .info > p:last-child {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: 6px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+    .controles {
+      gap: 8px;
+    }
+    .ctrl {
+      min-height: 42px;
+      padding: 0 10px;
+      font-size: 0.88rem;
+    }
   }
 </style>
 
@@ -1105,12 +1150,21 @@ const recomendados = [
       const py = (p.y / H) * ch;
       const rw = reco.offsetWidth;
       const rh = reco.offsetHeight;
-      const hueco = 38; // distancia entre la vaca y el globo
-      const arriba = py - hueco - rh >= 6;
+      // La vaca se dibuja casi toda por encima del punto: el globo deja libre ese espacio
+      const alto = ciclista.offsetHeight;
+      const huecoArriba = alto * 0.9 + 10;
+      const huecoAbajo = alto * 0.12 + 16;
+      // Si no cabe del todo ni arriba ni abajo, se elige el lado que menos tape a la vaca
+      const topArriba = Math.max(py - huecoArriba - rh, 4);
+      const topAbajo = Math.min(py + huecoAbajo, ch - rh - 6);
+      const tapaArriba = Math.max(0, topArriba + rh - (py - alto * 0.88));
+      const tapaAbajo = Math.max(0, py + alto * 0.12 - topAbajo);
+      const arriba = tapaArriba <= tapaAbajo;
+      const hueco = arriba ? huecoArriba : huecoAbajo;
       const left = Math.min(Math.max(px - rw / 2, 6), cw - rw - 6);
-      const top = arriba ? py - hueco - rh : Math.min(py + hueco, ch - rh - 6);
+      const top = arriba ? topArriba : topAbajo;
       reco.style.left = `${left}px`;
-      reco.style.top = `${Math.max(top, 6)}px`;
+      reco.style.top = `${Math.max(top, 4)}px`;
       reco.style.setProperty('--ancla', `${Math.min(Math.max(px - left, 22), rw - 22)}px`);
       reco.classList.toggle('reco--arriba', arriba);
       reco.classList.toggle('reco--abajo', !arriba);
