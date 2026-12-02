@@ -15,3 +15,5 @@ dist
 # Reseñas guardadas en local (solo desarrollo)
 .data/
 .vercel/
+.vercel
+.env*
