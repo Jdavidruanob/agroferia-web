@@ -6,15 +6,22 @@
  * aparece el cartel de premio y se abre la celebración a pantalla completa
  * (vaca "¡Lo lograste!" que crece desde el centro + explosión de confeti).
  *
+ * Sistema de puntos: la vaca puede llegar a la primera bandera; ahí se sugiere el producto de esa
+ * parada y la bandera solo se conquista al canjear (en el panel azul) el código de su empaque.
+ * Sin conquistarla no se puede seguir a la próxima. Con las 6 banderas (110 puntos) se llega a la
+ * meta y se reclama el premio, que valida el servidor. Productos y puntos: src/data/puntos.ts.
+ *
  * ⚠️ Nombres, kilómetros y altitudes de las paradas son de referencia:
  * ajustar con el trazado oficial de Wikiloc.
  */
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
+import CuentaPuntos from './CuentaPuntos.astro';
 import ciclista from '../assets/marca/personaje-pal-arranque.png';
 import celebracion from '../assets/marca/celebracion-lo-lograste.png';
 import { productos, productoUrl } from '../data/productos';
 import { fotosDe } from '../data/fotos';
+import { META_PUNTOS, productosRuta } from '../data/puntos';
 
 type Tipo = 'inicio' | 'natural' | 'turistico' | 'meta';
 const puntos: { x: number; y: number; tipo: Tipo; nombre: string; km: string; alt: string; texto: string }[] = [
@@ -65,15 +72,24 @@ const recomendados = [
   { slug: 'cuchareable', tam: '200 g', frase: 'Yogur, mermelada y granola para sentarte a descansar.' },
   { slug: 'yogur-frutas-temporada', tam: '200 g', frase: 'Yogur con fruta de temporada, bien frío.' },
   { slug: 'batido-smoothie', tam: '350 ml', frase: 'El batido grande que te espera en la meta.' },
-].map((r) => ({ ...r, producto: productos.find((p) => p.slug === r.slug)!, foto: fotosDe(r.slug)[0] }));
+].map((r, i) => ({
+  ...r,
+  producto: productos.find((p) => p.slug === r.slug)!,
+  foto: fotosDe(r.slug)[0],
+  puntos: productosRuta[i].puntos,
+}));
+// Cada parada (puntos 2 a 7) se abre con el código del producto que se recomienda en ella.
+if (recomendados.some((r, i) => r.slug !== productosRuta[i].slug)) throw new Error('El orden de productosRuta no coincide con el de las paradas del mapa.');
+const candados = JSON.stringify(
+  recomendados.map((r) => ({ slug: r.slug, nombre: r.producto.nombre, puntos: r.puntos })),
+);
 ---
 
 <section id="mapa" class="container mapa" aria-labelledby="mapa-title" data-mapa>
   <div class="mapa__head">
     <h2 id="mapa-title">Mapa del recorrido</h2>
     <p>
-      Ocho puntos desde la salida hasta el punto de acopio de Agroferia. Toca una banderita o usa los botones para avanzar con
-      el ciclista; al llegar a la meta te espera un premio.
+      En cada bandera cómete el producto y canjea su código. Con las 6 ({META_PUNTOS} pts) ganas el premio.
     </p>
   </div>
 
@@ -100,8 +116,14 @@ const recomendados = [
             style={`left:${(p.x / W) * 100}%;top:${(p.y / H) * 100}%`}
             data-punto={i}
             data-state={i === 0 ? 'current' : 'pending'}
+            data-lock={i <= 1 ? undefined : 'true'}
             aria-label={`Punto ${i + 1}: ${p.nombre}`}
           >
+            {i > 0 && (
+              <span class="punto__candado" aria-hidden="true">
+                <Icon name="lock" size={12} />
+              </span>
+            )}
             {p.tipo === 'inicio' ? (
               <span class="punto__marca punto__marca--inicio">
                 <Icon name="flag" size={18} />
@@ -148,9 +170,12 @@ const recomendados = [
             <article class="reco__card" data-card={i} hidden style={`--img:${84 + i * 18}px`}>
               {r.foto && <Image class="reco__img" src={r.foto} alt={r.producto.nombre} widths={[200, 400]} sizes="180px" />}
               <div class="reco__txt">
-                <span class="reco__chip">Para este tramo · {r.tam}</span>
+                <span class="reco__chip">+{r.puntos} pts · {r.tam}</span>
                 <strong>{r.producto.nombre}</strong>
                 <span class="reco__frase">{r.frase}</span>
+                <span class="reco__conq" data-reco-conq>
+                  Cómetelo y canjea su código.
+                </span>
                 <a href={productoUrl(r.producto)}>
                   Ver producto <Icon name="arrow-right" size={14} />
                 </a>
@@ -163,6 +188,18 @@ const recomendados = [
     </div>
 
     <div class="mapa__panel">
+      <!-- Puntos de la ruta y cuenta -->
+      <div class="pts">
+        <p class="pts__num"><strong data-pts-num>0</strong> / {META_PUNTOS} pts</p>
+        <button type="button" class="pts__cuenta" data-abrir-cuenta>
+          <Icon name="user" size={15} />
+          <span data-pts-cuenta>Entrar</span>
+        </button>
+        <span class="pts__barra" role="progressbar" aria-label="Puntos de la ruta" aria-valuemin="0" aria-valuemax={META_PUNTOS} aria-valuenow="0" data-pts-barra>
+          <span data-pts-fill></span>
+        </span>
+      </div>
+
       <div class="progreso" role="group" aria-label="Avance del recorrido">
         <p class="progreso__txt"><span data-num>1</span> de 8</p>
         <ol class="progreso__dots">
@@ -178,14 +215,36 @@ const recomendados = [
         <p data-texto>{puntos[0].texto}</p>
       </div>
 
+      <!-- Conquistar la bandera: canjear el código del producto de esta parada -->
+      <div class="conq" data-conq hidden>
+        <p class="conq__titulo"><Icon name="flag" size={16} /> <span data-conq-titulo>Conquista esta bandera</span></p>
+        <p class="conq__txt" data-conq-txt></p>
+        <form class="conq__form" data-conq-form novalidate>
+          <label class="visually-hidden" for="conq-codigo">Código del empaque</label>
+          <input id="conq-codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="Código del empaque" />
+          <button type="submit" class="conq__btn">Canjear</button>
+        </form>
+        <button type="button" class="conq__entrar" data-abrir-cuenta data-conq-entrar hidden>
+          <Icon name="user" size={16} />
+          Crea tu cuenta o entra para canjear
+        </button>
+        <p class="conq__msg" data-conq-msg role="alert"></p>
+      </div>
+      <p class="aviso" data-aviso role="status" hidden></p>
+
       <div class="premio" data-premio hidden>
         <span class="premio__icono"><Icon name="trophy" size={30} /></span>
         <p class="premio__kicker">¡Ruta completada!</p>
         <h3>Eres ganador de un premio</h3>
-        <p>
-          Llegaste al punto de acopio de Agroferia. Muestra esta pantalla en el punto de venta y reclama tu regalo de Pal'
-          Arranque.
+        <p data-premio-txt>
+          Juntaste los {META_PUNTOS} puntos de la ruta. Reclama tu premio y muestra el código en el punto de acopio de Agroferia.
         </p>
+        <p class="premio__codigo" data-premio-codigo hidden></p>
+        <button type="button" class="btn premio__btn" data-premio-reclamar>
+          Reclamar premio
+          <span class="btn__arrow"><Icon name="gift" size={18} /></span>
+        </button>
+        <p class="premio__error" data-premio-error role="alert"></p>
         <!-- PENDIENTE: definir el premio y sus condiciones con Agroferia -->
         <p class="premio__nota"><Icon name="gift" size={16} /> Premio y condiciones por definir.</p>
       </div>
@@ -246,6 +305,8 @@ const recomendados = [
   </p>
 
   <script type="application/json" data-ruta set:html={datos} />
+  <script type="application/json" data-candados set:html={candados} />
+  <CuentaPuntos />
 </section>
 
 <style>
@@ -320,14 +381,67 @@ const recomendados = [
   .bandera__asta { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
   .bandera__tela { fill: #fff; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; transition: fill 0.3s ease; }
   .bandera text { fill: var(--blue); font: 800 12px var(--font-body); transition: fill 0.3s ease; }
-  .punto[data-state='done'] .bandera__tela,
-  .punto[data-state='current'] .bandera__tela { fill: var(--blue); }
-  .punto[data-state='done'] .bandera text,
-  .punto[data-state='current'] .bandera text { fill: #fff; }
+  /* Conquistada: azul. En la que está la vaca sin conquistar: blanca con borde naranja que late */
+  .punto[data-conquistada] .bandera__tela { fill: var(--blue); }
+  .punto[data-conquistada] .bandera text { fill: #fff; }
+  .punto[data-state='current']:not([data-conquistada]):not([data-lock]) .bandera__tela {
+    stroke: var(--orange);
+    stroke-width: 3;
+    animation: tela-late 1.3s ease-in-out infinite;
+  }
+  @keyframes tela-late {
+    50% { fill: #fff3d9; }
+  }
   .punto:hover .bandera,
   .punto:focus-visible .bandera,
   .punto[data-state='current'] .bandera {
     transform: translate(10px, -22px) scale(1.18);
+  }
+
+  /* Bandera bloqueada: gris con candado hasta canjear el código de su producto */
+  .punto[data-lock='true'] .bandera__tela { fill: #e6e9ef; stroke: #9aa3b2; }
+  .punto[data-lock='true'] .bandera text { fill: #8a93a3; }
+  .punto[data-lock='true'] .bandera__asta { stroke: #8a93a3; }
+  .punto[data-lock='true'] .punto__marca--meta { background: #e6e9ef; color: #8a93a3; }
+  .punto__candado {
+    position: absolute;
+    z-index: 1;
+    top: -34px;
+    left: 30px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 0 0 2px #fff;
+    opacity: 0;
+    scale: 0.4;
+    transition: opacity 0.25s ease, scale 0.35s var(--ease-out);
+    pointer-events: none;
+  }
+  .punto--meta .punto__candado {
+    top: -14px;
+    left: 32px;
+  }
+  .punto[data-lock='true'] .punto__candado {
+    opacity: 1;
+    scale: 1;
+  }
+  .punto.is-abierta .bandera {
+    animation: bandera-abre 0.8s var(--ease-out);
+  }
+  @keyframes bandera-abre {
+    30% { transform: translate(10px, -30px) scale(1.4) rotate(-8deg); }
+    60% { transform: translate(10px, -22px) scale(1.1) rotate(4deg); }
+  }
+  .punto.is-sacude {
+    animation: sacude 0.4s ease;
+  }
+  @keyframes sacude {
+    25% { translate: -4px 0; }
+    75% { translate: 4px 0; }
   }
 
   .punto__marca {
@@ -535,6 +649,219 @@ const recomendados = [
     margin-top: 4px;
     font-size: 0.82rem;
     font-weight: 600;
+  }
+
+  /* ---------- Puntos de la ruta (arriba del panel) ---------- */
+  .pts {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 10px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  }
+  .pts__num {
+    margin: 0;
+    color: var(--ink-on-blue-2);
+    font-weight: 700;
+  }
+  .pts__num strong {
+    color: #fff;
+    font: 800 2rem/1 var(--font-sport);
+  }
+  .pts__num.is-sube strong {
+    display: inline-block;
+    animation: pts-sube 0.6s var(--ease-out);
+  }
+  @keyframes pts-sube {
+    40% { transform: scale(1.35); color: var(--orange); }
+  }
+  .pts__cuenta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 150px;
+    padding: 7px 12px;
+    border: 1.5px solid rgb(255 255 255 / 0.5);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: 700 0.82rem/1 var(--font-body);
+    cursor: pointer;
+  }
+  .pts__cuenta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pts__cuenta:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .pts__barra {
+    grid-column: 1 / -1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.2);
+    overflow: hidden;
+  }
+  .pts__barra span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--orange);
+    transition: width 0.7s var(--ease-out);
+  }
+
+  /* ---------- Conquistar bandera ---------- */
+  .conq {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    animation: premio-in 0.5s var(--ease-out);
+  }
+  .conq__titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--blue);
+    font-weight: 800;
+  }
+  .conq__txt {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .conq__txt strong {
+    color: var(--ink);
+  }
+  .conq__form {
+    display: flex;
+    gap: 8px;
+  }
+  .conq__form[hidden] {
+    display: none;
+  }
+  .conq__form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: var(--r-small);
+    color: var(--ink);
+    font: 700 1.15rem/1 var(--font-sport);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .conq__form input::placeholder {
+    font: 500 0.95rem/1 var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .conq__form input:focus-visible {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgb(17 74 155 / 0.18);
+  }
+  .conq__btn,
+  .conq__entrar {
+    min-height: 46px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--on-orange-ink);
+    font: 800 0.95rem/1 var(--font-body);
+    cursor: pointer;
+  }
+  .conq__btn:hover,
+  .conq__entrar:hover {
+    background: var(--orange-hover);
+  }
+  .conq__btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .conq__entrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .conq__entrar[hidden] {
+    display: none;
+  }
+  .conq__msg {
+    margin: 0;
+    color: #b3261e;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .conq__msg:empty {
+    display: none;
+  }
+  .conq.is-error {
+    animation: sacude 0.4s ease;
+  }
+  .aviso {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .aviso.is-ok {
+    background: var(--orange);
+    color: var(--on-orange-ink);
+  }
+  .reco__conq {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--blue);
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+  .reco__conq[hidden] {
+    display: none;
+  }
+  .premio__btn {
+    justify-self: start;
+    margin-top: 6px;
+  }
+  .premio__btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .premio__codigo {
+    justify-self: start;
+    margin: 4px 0 0;
+    padding: 8px 16px;
+    border: 2px dashed var(--blue);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--blue);
+    font: 800 1.7rem/1 var(--font-sport);
+    letter-spacing: 0.08em;
+  }
+  .premio__error {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--on-orange);
+  }
+  .premio__error:empty {
+    display: none;
   }
 
   .controles {
@@ -773,6 +1100,7 @@ const recomendados = [
     }
     .reco__txt strong { font-size: 0.8rem; }
     .reco__frase { display: none; }
+    .reco__conq { display: none !important; }
     .reco__chip { font-size: 0.6rem; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -1031,6 +1359,8 @@ const recomendados = [
 </style>
 
 <script>
+  import { api, cargar, suscribir, type Estado } from '../lib/puntos-cliente';
+
   type Punto = { x: number; y: number; tipo: string; tipoLabel: string; nombre: string; km: string; alt: string; texto: string };
 
   document.querySelectorAll<HTMLElement>('[data-mapa]').forEach((root) => {
@@ -1065,6 +1395,134 @@ const recomendados = [
     const tiempo = reco.querySelector<HTMLElement>('.reco__tiempo')!;
     let recoTimer = 0;
     let recoAnim: Animation | null = null;
+
+    // ---------- Banderas: se conquistan canjeando el código del producto de cada parada ----------
+    const candados = JSON.parse(root.querySelector('[data-candados]')!.textContent!) as { slug: string; nombre: string; puntos: number }[];
+    const ultimo = data.puntos.length - 1;
+    let usuario: Estado | null = null;
+    let canjes = new Set<string>();
+    /** Banderas 2 a 7 (índices 1 a 6): conquistada si se canjeó el código de su producto. */
+    const conquistada = (i: number, set = canjes) => i >= 1 && i < ultimo && set.has(candados[i - 1].slug);
+    /** Se puede llegar a un punto si todas las banderas anteriores están conquistadas. */
+    const alcanzable = (i: number, set = canjes) => {
+      for (let k = 1; k < i; k++) if (!conquistada(k, set)) return false;
+      return true;
+    };
+    const pendiente = () => actual >= 1 && actual < ultimo && !conquistada(actual);
+
+    const conq = root.querySelector<HTMLElement>('[data-conq]')!;
+    const conqForm = root.querySelector<HTMLFormElement>('[data-conq-form]')!;
+    const conqInput = conqForm.querySelector<HTMLInputElement>('input')!;
+    const conqMsg = root.querySelector<HTMLElement>('[data-conq-msg]')!;
+    const conqEntrar = root.querySelector<HTMLElement>('[data-conq-entrar]')!;
+    const aviso = root.querySelector<HTMLElement>('[data-aviso]')!;
+    const ptsNum = root.querySelector<HTMLElement>('.pts__num')!;
+    const premioBtn = root.querySelector<HTMLButtonElement>('[data-premio-reclamar]')!;
+    const premioCodigo = root.querySelector<HTMLElement>('[data-premio-codigo]')!;
+    const premioError = root.querySelector<HTMLElement>('[data-premio-error]')!;
+    const premioTxt = root.querySelector<HTMLElement>('[data-premio-txt]')!;
+    let avisoTimer = 0;
+
+    const avisar = (texto: string, ok = false) => {
+      window.clearTimeout(avisoTimer);
+      aviso.textContent = texto;
+      aviso.classList.toggle('is-ok', ok);
+      aviso.hidden = !texto;
+      if (texto) avisoTimer = window.setTimeout(() => (aviso.hidden = true), 5000);
+    };
+
+    const pintarConquista = () => {
+      const p = pendiente();
+      conq.hidden = !p;
+      if (!p) return;
+      const c = candados[actual - 1];
+      root.querySelector('[data-conq-titulo]')!.textContent = `Conquista la bandera ${actual + 1}`;
+      root.querySelector('[data-conq-txt]')!.innerHTML = '';
+      const t = root.querySelector('[data-conq-txt]')!;
+      t.append('Código del empaque de ', Object.assign(document.createElement('strong'), { textContent: c.nombre }), ` · +${c.puntos} pts`);
+      conqForm.hidden = !usuario;
+      conqEntrar.hidden = !!usuario;
+    };
+
+    const pintarPuntos = () => {
+      const pts = usuario?.puntos ?? 0;
+      const meta = usuario?.meta ?? candados.reduce((s, c) => s + c.puntos, 0);
+      root.querySelector('[data-pts-num]')!.textContent = String(pts);
+      root.querySelector<HTMLElement>('[data-pts-fill]')!.style.width = `${Math.round((pts / meta) * 100)}%`;
+      root.querySelector('[data-pts-barra]')!.setAttribute('aria-valuenow', String(pts));
+      root.querySelector('[data-pts-cuenta]')!.textContent = usuario ? usuario.nombre.split(' ')[0] : 'Entrar';
+    };
+
+    const pintarBanderas = (antes: Set<string>) => {
+      botones.forEach((b, i) => {
+        if (i === 0) return;
+        const llega = alcanzable(i);
+        const gana = conquistada(i);
+        if (llega) b.removeAttribute('data-lock');
+        else b.dataset.lock = 'true';
+        if (gana) b.dataset.conquistada = '';
+        else b.removeAttribute('data-conquistada');
+        const nombre = data.puntos[i].nombre;
+        b.setAttribute('aria-label', `Punto ${i + 1}: ${nombre}${gana ? ' (conquistada)' : llega ? '' : ' (bloqueado)'}`);
+        if (gana && !conquistada(i, antes) && !reduce) {
+          b.classList.remove('is-abierta');
+          void b.offsetWidth;
+          b.classList.add('is-abierta');
+        }
+      });
+    };
+
+    conqForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pendiente()) return;
+      const c = candados[actual - 1];
+      const boton = conqForm.querySelector<HTMLButtonElement>('button')!;
+      boton.disabled = true;
+      conqMsg.textContent = '';
+      conq.classList.remove('is-error');
+      try {
+        await api('puntos', { accion: 'canjear', codigo: conqInput.value, esperado: c.slug });
+        conqInput.value = '';
+        ptsNum.classList.remove('is-sube');
+        void ptsNum.offsetWidth;
+        ptsNum.classList.add('is-sube');
+        avisar(`¡Bandera ${actual + 1} conquistada! +${c.puntos} puntos. Ya puedes seguir.`, true);
+        const b = botones[actual].getBoundingClientRect();
+        const r = canvas.getBoundingClientRect();
+        gotasDeLeche(b.left - r.left + b.width / 2, b.top - r.top - 10);
+        cerrarReco();
+        next.focus();
+      } catch (err) {
+        conqMsg.textContent = (err as Error).message;
+        void conq.offsetWidth;
+        conq.classList.add('is-error');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    const pintarPremio = () => {
+      const p = usuario?.premio;
+      premioCodigo.hidden = !p;
+      premioCodigo.textContent = p?.codigo ?? '';
+      premioBtn.hidden = !!p;
+      premioTxt.textContent = p
+        ? 'Muestra este código en el punto de acopio de Agroferia para recibir tu premio.'
+        : `Juntaste los ${usuario?.meta ?? 110} puntos de la ruta. Reclama tu premio y muestra el código en el punto de acopio de Agroferia.`;
+    };
+
+    const reclamar = async () => {
+      premioError.textContent = '';
+      premioBtn.disabled = true;
+      try {
+        await api('puntos', { accion: 'premio' });
+      } catch (e) {
+        premioError.textContent = (e as Error).message;
+      } finally {
+        premioBtn.disabled = false;
+      }
+    };
+    premioBtn.addEventListener('click', reclamar);
 
     // Longitud acumulada del camino en cada punto.
     const total = progreso.getTotalLength();
@@ -1182,10 +1640,13 @@ const recomendados = [
           ],
           { duration: 750, easing: 'ease-out', fill: 'forwards' },
         );
-        tiempo.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 6000, easing: 'linear', fill: 'forwards' });
+        if (!pendiente()) tiempo.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 6000, easing: 'linear', fill: 'forwards' });
         gotasDeLeche(px, py - 12);
       }
-      recoTimer = window.setTimeout(() => cerrarReco(), 6000);
+      // Mientras la bandera no esté conquistada, la sugerencia se queda abierta
+      cards[i].querySelector<HTMLElement>('[data-reco-conq]')!.hidden = !pendiente();
+      tiempo.hidden = pendiente();
+      if (!pendiente()) recoTimer = window.setTimeout(() => cerrarReco(), 6000);
     };
 
     const actualizar = () => {
@@ -1201,14 +1662,16 @@ const recomendados = [
       root.querySelector('[data-alt]')!.textContent = p.alt;
       root.querySelector('[data-texto]')!.textContent = p.texto;
       prev.disabled = actual === 0;
-      next.disabled = actual === data.puntos.length - 1;
+      next.disabled = actual === ultimo || !alcanzable(actual + 1);
       const fmt = (n: number) => `${n.toLocaleString('es-CO', { maximumFractionDigits: 2 })} km`;
       root.querySelector('[data-km-prev]')!.textContent = actual > 0 ? fmt(data.tramos[actual - 1]) : '';
-      root.querySelector('[data-km-next]')!.textContent = actual < data.tramos.length ? fmt(data.tramos[actual]) : '';
+      root.querySelector('[data-km-next]')!.textContent = pendiente() ? 'Canjea el código' : actual < data.tramos.length ? fmt(data.tramos[actual]) : '';
       const tramo = root.querySelector<HTMLElement>('[data-tramo]')!;
       tramo.hidden = actual >= data.tramos.length;
       root.querySelector('[data-tramo-txt]')!.textContent = actual < data.tramos.length ? `${fmt(data.tramos[actual])} hasta la siguiente parada` : '';
       const meta = actual === data.puntos.length - 1;
+      pintarConquista();
+      pintarPremio();
       premio.hidden = !meta;
       info.hidden = meta;
       reset.hidden = !meta;
@@ -1305,6 +1768,7 @@ const recomendados = [
         premio.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
         premio.setAttribute('tabindex', '-1');
         premio.focus({ preventScroll: true });
+        if (!usuario?.premio) reclamar();
       }),
     );
     // Clic fuera de la ilustración y los botones
@@ -1336,7 +1800,22 @@ const recomendados = [
 
     const ir = (destino: number) => {
       destino = Math.max(0, Math.min(data.puntos.length - 1, destino));
+      if (!alcanzable(destino)) {
+        const falta = [...Array(destino).keys()].find((k) => k >= 1 && !conquistada(k))!;
+        avisar(
+          falta === actual
+            ? `Primero conquista esta bandera: canjea el código de ${candados[falta - 1].nombre}.`
+            : `Para llegar ahí, primero conquista la bandera ${falta + 1}.`,
+        );
+        if (falta === actual) conqInput.focus();
+        const b = botones[destino];
+        b.classList.remove('is-sacude');
+        void b.offsetWidth;
+        b.classList.add('is-sacude');
+        return;
+      }
       if (destino === actual && !anim) return;
+      avisar('');
       cancelAnimationFrame(anim);
       const desde = largoActual;
       const hasta = largos[destino];
@@ -1380,5 +1859,33 @@ const recomendados = [
 
     pintar(0);
     actualizar();
+
+    suscribir((u) => {
+      const antes = canjes;
+      usuario = u;
+      canjes = new Set(u?.canjes ?? []);
+      pintarBanderas(antes);
+      pintarPuntos();
+      // Si se cerró la sesión y la vaca quedó más allá de lo conquistado, vuelve a la salida
+      if (!alcanzable(actual)) {
+        cancelAnimationFrame(anim);
+        anim = 0;
+        actual = 0;
+        largoActual = 0;
+        pintar(0);
+        actualizar();
+      } else if (!anim) {
+        next.disabled = actual === ultimo || !alcanzable(actual + 1);
+        root.querySelector('[data-km-next]')!.textContent = pendiente()
+          ? 'Canjea el código'
+          : actual < data.tramos.length
+            ? `${data.tramos[actual].toLocaleString('es-CO', { maximumFractionDigits: 2 })} km`
+            : '';
+        pintarConquista();
+        pintarPremio();
+        if (!pendiente()) cards.forEach((c) => (c.querySelector<HTMLElement>('[data-reco-conq]')!.hidden = true));
+      }
+    });
+    cargar();
   });
 </script>

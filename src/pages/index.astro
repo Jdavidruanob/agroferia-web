@@ -34,22 +34,22 @@ const pasos = [
   {
     icono: 'sprout',
     titulo: 'En la finca',
-    texto: '17 familias ordeñan cada mañana en fincas de ladera, con pasto, sombra de árboles nativos y agua de montaña.',
+    texto: '17 familias ordeñan cada mañana en fincas de montaña.',
   },
   {
     icono: 'snowflake',
     titulo: 'Acopio en frío',
-    texto: 'La leche llega al centro de acopio de La Feria y se guarda en un tanque de 2.000 litros que se mantiene frío con energía solar.',
+    texto: 'Tanque de 2.000 litros enfriado con energía solar.',
   },
   {
     icono: 'hand',
     titulo: 'Transformación',
-    texto: 'Parte de la leche se vuelve queso campesino, quesillo, siete cueros y otros productos, con recetas de la región.',
+    texto: 'Quesos, yogures y postres con recetas de la región.',
   },
   {
     icono: 'scale',
     titulo: 'Venta directa',
-    texto: 'Sin intermediarios. Lo que se gana se reparte entre las familias y sus fondos de educación, salud y crédito.',
+    texto: 'Lo que se gana vuelve a las 30 familias.',
   },
 ] as const;
 
@@ -63,8 +63,7 @@ const paProductos = productosDeLinea('pal-arranque');
       <div class="hero__copy">
         <h1 id="hero-title">Lácteos de montaña, hechos por 30 familias campesinas</h1>
         <p class="hero__lead">
-          Somos Agroferia, la Asociación Agropecuaria La Feria. Hacemos quesos, yogures y postres artesanales en las montañas
-          de Pradera, cuidando el agua, el suelo y a nuestra gente.
+          Quesos, yogures y postres artesanales de las montañas de Pradera.
         </p>
         <div class="hero__actions">
           <a class="btn" href="/productos">
@@ -111,8 +110,7 @@ const paProductos = productosDeLinea('pal-arranque');
       <div class="section-head">
         <h2 id="productos-title">Productos para cada momento del día</h2>
         <p>
-          Dos líneas artesanales: Pal' Arranque para la rodada y Agroferia Tradicional para la mesa de la casa. Cada producto
-          tiene sus ingredientes a la vista.
+          Pal' Arranque para la rodada y Tradicional para la casa.
         </p>
       </div>
 
@@ -164,7 +162,7 @@ const paProductos = productosDeLinea('pal-arranque');
       <div class="origen__copy">
         <h2 id="origen-title">Sabes de dónde viene lo que consumes</h2>
         <p class="lead">
-          Nuestra leche no pasa por cruderos ni bodegas lejanas. Este es el camino completo, y lo puedes recorrer en persona.
+          De la finca a tu mesa, sin intermediarios.
         </p>
         <ol class="steps">
           {
@@ -195,8 +193,7 @@ const paProductos = productosDeLinea('pal-arranque');
       <PalArranqueLogo class="pa__mark" width={500} />
       <h2 id="pa-title" class="pa__title">La parada de tu rodada en La Feria</h2>
       <p class="pa__text">
-        Un programa de Agroferia para ciclistas de montaña: una ruta que sale de La Feria y sube hasta los 2.262 m, un lugar
-        para el tercer tiempo y siete productos artesanales pensados para pedalear.
+        Una ruta de montaña hasta los 2.262 m, el tercer tiempo y siete productos para pedalear.
       </p>
       <a class="btn btn--sun" href="/pal-arranque">
         Conoce Pal' Arranque
@@ -231,21 +228,20 @@ const paProductos = productosDeLinea('pal-arranque');
       <div class="nos__copy">
         <h2 id="nos-title">“Uno para todos y todos para uno”</h2>
         <p class="lead">
-          Agroferia es una asociación campesina sin ánimo de lucro. Las decisiones se toman en asamblea y las ganancias vuelven
-          a las familias, a sus fincas y a la educación de sus hijos.
+          Asociación campesina sin ánimo de lucro: decidimos en asamblea y las ganancias vuelven a las familias.
         </p>
         <dl class="facts">
           <div>
             <dt><Icon name="scale" size={20} /> Precio justo</dt>
-            <dd>Venta directa y pago puntual, sin intermediarios informales.</dd>
+            <dd>Venta directa y pago puntual.</dd>
           </div>
           <div>
             <dt><Icon name="sprout" size={20} /> Cero agrotóxicos</dt>
-            <dd>El invernadero se abona con compost y biopreparados del propio ganado.</dd>
+            <dd>Compost y biopreparados propios.</dd>
           </div>
           <div>
             <dt><Icon name="users" size={20} /> Liderada por mujeres</dt>
-            <dd>La presidencia, la representación legal y el invernadero están en manos de las socias.</dd>
+            <dd>Las socias dirigen la asociación.</dd>
           </div>
         </dl>
         <a class="btn" href="/nosotros">

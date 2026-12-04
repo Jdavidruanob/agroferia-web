@@ -32,13 +32,13 @@ export const lineas: Linea[] = [
     key: 'tradicional',
     nombre: 'Agroferia Tradicional',
     descripcion:
-      'Quesos, yogures y postres de siempre, hechos a mano con la leche de las 30 familias de La Feria.',
+      'Quesos, yogures y postres de siempre.',
   },
   {
     key: 'pal-arranque',
     nombre: "Pal' Arranque",
     descripcion:
-      'La línea para ciclistas de montaña: energía de origen para llevar en la rodada y para el tercer tiempo en el punto de acopio.',
+      'Energía de origen para la rodada y el tercer tiempo.',
   },
 ];
 
@@ -53,13 +53,13 @@ export const grupos: Grupo[] = [
     key: 'portables',
     linea: 'pal-arranque',
     nombre: 'Portables',
-    descripcion: 'Para el bolsillo del jersey o la cangurera: los llevas y te acompañan el resto de la rodada.',
+    descripcion: 'Para el bolsillo del jersey.',
   },
   {
     key: 'punto-fisico',
     linea: 'pal-arranque',
     nombre: 'Para consumo en punto físico',
-    descripcion: 'Se preparan y se sirven en el punto de acopio, para comer con el grupo en el tercer tiempo.',
+    descripcion: 'Se sirven en el punto de acopio.',
   },
 ];
 
@@ -79,6 +79,14 @@ export interface Ingrediente {
   version?: string;
 }
 
+/** Un tamaño a elegir en la página del producto. */
+export interface Tamano {
+  /** Texto del botón, p. ej. "1.000 g". */
+  etiqueta: string;
+  /** Cantidad de cada ingrediente en este tamaño, en el mismo orden de `ingredientes`. */
+  cantidades?: string[];
+}
+
 export interface Producto {
   slug: string;
   nombre: string;
@@ -92,6 +100,8 @@ export interface Producto {
   resumen: string;
   descripcion: string;
   presentacion: string;
+  /** Tamaños que se pueden elegir con botones en la página del producto. El primero sale seleccionado. */
+  tamanos?: Tamano[];
   /**
    * PENDIENTE: lista de referencia. Agroferia debe confirmar ingredientes y receta de cada producto;
    * al confirmarlos, poner `ingredientesConfirmados: true` y desaparece el aviso de "por confirmar".
@@ -140,9 +150,10 @@ export const productos: Producto[] = [
     grupo: 'tradicional',
     glyph: 'campesino',
     receta: 'Hecho solo con leche, sal y cuajo: la leche del ordeño de la mañana se cuaja, se prensa a mano y se sala. Queso fresco, suave y de sabor limpio, para la arepa, el chocolate o el desayuno.',
-    resumen: 'Leche, sal y cuajo. En 1.000 g y 400 g.',
+    resumen: 'Leche, sal y cuajo. En 1.000, 500 y 250 g.',
     descripcion: 'Queso campesino fresco hecho con tres ingredientes: leche, sal y cuajo.',
-    presentacion: 'Bloque 1.000 g · 400 g',
+    presentacion: 'Bloque 1.000 g · 500 g · 250 g',
+    tamanos: [{ etiqueta: '1.000 g' }, { etiqueta: '500 g' }, { etiqueta: '250 g' }],
     ingredientes: [
       { nombre: 'Leche' },
       { nombre: 'Sal' },
@@ -154,7 +165,7 @@ export const productos: Producto[] = [
     caracteristicas: [
       { icono: 'users', titulo: 'Saber campesino', texto: 'Receta que pasa de una generación a otra.' },
       { icono: 'sprout', titulo: 'Solo tres ingredientes', texto: 'Leche, sal y cuajo.' },
-      { icono: 'package', titulo: 'Dos tamaños', texto: '1.000 g para la familia, 400 g para la semana.' },
+      { icono: 'package', titulo: 'Tres tamaños', texto: '1.000 g para la familia, 500 g para la semana y 250 g para probarlo.' },
       origen,
     ],
   },
@@ -165,9 +176,10 @@ export const productos: Producto[] = [
     grupo: 'tradicional',
     glyph: 'quesillo',
     receta: 'Leche, sal y cuajo, nada más. La cuajada se amasa en agua caliente hasta formar hebras largas y elásticas. Funde parejo sobre la arepa y el pandebono.',
-    resumen: 'Queso de hebra: leche, sal y cuajo.',
+    resumen: 'Queso de hebra: leche, sal y cuajo. En 1.000, 500 y 250 g.',
     descripcion: 'Quesillo de pasta hilada, elástico y suave, hecho con leche, sal y cuajo.',
-    presentacion: '400 g',
+    presentacion: '1.000 g · 500 g · 250 g',
+    tamanos: [{ etiqueta: '1.000 g' }, { etiqueta: '500 g' }, { etiqueta: '250 g' }],
     ingredientes: [
       { nombre: 'Leche' },
       { nombre: 'Sal' },
@@ -215,8 +227,12 @@ export const productos: Producto[] = [
     glyph: 'vaso',
     receta: 'Yogur griego natural hecho solo con leche y cultivos lácteos: espeso, cremoso y con el sabor ácido suave de la leche de montaña. Sin nada más.',
     resumen: 'Yogur griego natural: leche y cultivos.',
-    descripcion: 'Yogur griego natural de 200 g, hecho únicamente con leche y cultivos lácteos.',
-    presentacion: 'Vaso 200 g',
+    descripcion: 'Yogur griego natural en vaso de 200 g o 400 g, hecho únicamente con leche y cultivos lácteos.',
+    presentacion: 'Vaso 200 g · 400 g',
+    tamanos: [
+      { etiqueta: '200 g', cantidades: ['200 g'] },
+      { etiqueta: '400 g', cantidades: ['400 g'] },
+    ],
     ingredientes: [
       { nombre: 'Yogur griego natural', cantidad: '200 g', detalle: 'leche y cultivos lácteos' },
     ],
@@ -238,8 +254,13 @@ export const productos: Producto[] = [
     glyph: 'crema',
     receta: 'Yogur griego de leche y cultivos lácteos con mermelada de la fruta de temporada, en vaso individual. Un dulce sencillo para cerrar el almuerzo.',
     resumen: 'Yogur griego con mermelada de fruta.',
-    descripcion: 'Postre de 200 g: 150 g de yogur griego y 50 g de mermelada de fruta de temporada.',
-    presentacion: 'Vaso 200 g',
+    descripcion: 'Postre en vaso de 200 g o 400 g: tres partes de yogur griego por una de mermelada de fruta de temporada.',
+    presentacion: 'Vaso 200 g · 400 g',
+    // PENDIENTE: las cantidades del vaso de 400 g son el doble del de 200 g; confirmar con Agroferia.
+    tamanos: [
+      { etiqueta: '200 g', cantidades: ['150 g', '50 g'] },
+      { etiqueta: '400 g', cantidades: ['300 g', '100 g'] },
+    ],
     ingredientes: [
       { nombre: 'Yogur griego', cantidad: '150 g', detalle: 'leche y cultivos lácteos' },
       { nombre: 'Mermelada de fruta de temporada', cantidad: '50 g', detalle: 'fruta y azúcar' },

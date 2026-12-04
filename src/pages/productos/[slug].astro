@@ -24,6 +24,9 @@ const pa = esPalArranque(p);
 const grupo = grupoPorKey[p.grupo];
 const fotos = fotosDe(p.slug);
 const nombresVersion = versiones[p.slug] ?? [];
+const tamanos = p.tamanos ?? [];
+/** Presentación con el primer tamaño elegido, p. ej. "Bloque 1.000 g". */
+const presentacionDe = (t: string) => (p.presentacion.startsWith('Bloque') ? `Bloque ${t}` : p.presentacion.startsWith('Vaso') ? `Vaso ${t}` : t);
 const relacionados = productosDeLinea(p.linea)
   .filter((x) => x.slug !== p.slug)
   .slice(0, 4);
@@ -69,16 +72,16 @@ const puntos = pa
         <a href={`/productos#${pa ? grupo.key : 'tradicional'}`}>{pa ? `Pal' Arranque · ${grupo.nombre}` : grupo.nombre}</a>
       </nav>
       <h1 id="p-title">{p.nombre}</h1>
-      <p class="phero__desc">{p.receta}</p>
+      <p class="phero__desc">{p.descripcion}</p>
       <ul class="phero__chips">
-        <li><Icon name="package" size={16} /> {p.presentacion}</li>
+        <li><Icon name="package" size={16} /> <span data-tam-texto>{tamanos.length ? presentacionDe(tamanos[0].etiqueta) : p.presentacion}</span></li>
         {p.ruta && <li><Icon name="bike" size={16} /> {p.ruta.momento}</li>}
         {p.ruta && <li><Icon name={p.ruta.consumo === 'Para llevar' ? 'pocket' : 'store'} size={16} /> {p.ruta.consumo}</li>}
       </ul>
     </div>
     {
       fotos.length > 0 ? (
-        <div class="phero__visual phero__visual--foto" data-galeria>
+        <div class="phero__visual phero__visual--foto" data-galeria data-tamanos={tamanos.length ? JSON.stringify(tamanos.map((t) => ({ ...t, texto: presentacionDe(t.etiqueta) }))) : undefined}>
           <div class="phero__marco">
             {fotos.map((f, n) => (
               <Image
@@ -94,7 +97,22 @@ const puntos = pa
             ))}
             {faltaEmpaque(p.slug) && <ProductGlyph name={p.glyph} size={150} class="phero__glyph" />}
             {p.sello !== false && <SelloArtesanal fantasma class="phero__sello" />}
+            {tamanos.length > 0 && (
+              <span class="phero__tam" aria-hidden="true" data-tam-badge>
+                {tamanos[0].etiqueta}
+              </span>
+            )}
           </div>
+          {tamanos.length > 1 && (
+            <div class="phero__versiones phero__tamanos" role="group" aria-label="Tamaño del producto">
+              <span class="phero__tamanos-label">Tamaño</span>
+              {tamanos.map((t, n) => (
+                <button type="button" data-tam={n} aria-pressed={n === 0 ? 'true' : 'false'}>
+                  {t.etiqueta}
+                </button>
+              ))}
+            </div>
+          )}
           {fotos.length > 1 && (
             <div class="phero__versiones" role="group" aria-label="Versión del producto">
               {fotos.map((_, n) => (
@@ -148,7 +166,7 @@ const puntos = pa
         {fotos.length > 0 ? <Image src={fotos[0]} alt="" widths={[340, 680]} sizes="300px" /> : <ProductGlyph name={p.glyph} size={120} />}
       </div>
       <dl class="ficha__meta">
-        <div><dt>Presentación</dt><dd>{p.presentacion}</dd></div>
+        <div><dt>Presentación</dt><dd data-tam-texto>{tamanos.length ? presentacionDe(tamanos[0].etiqueta) : p.presentacion}</dd></div>
         <div><dt>Línea</dt><dd>{pa ? "Pal' Arranque" : 'Agroferia Tradicional'}</dd></div>
       </dl>
       <a class="btn ficha__cta" href="#donde">
@@ -190,11 +208,6 @@ const puntos = pa
                 </span>
               )}
             </div>
-            <p class="ingr__intro">
-              {p.ingredientes.length === 1
-                ? 'Está hecho con un solo ingrediente.'
-                : `Esto es lo que lleva, con la cantidad de cada ingrediente por unidad cuando la conocemos.`}
-            </p>
 
             <ol class:list={['ingr__list', { 'is-pendiente': !p.ingredientesConfirmados }]}>
               {p.ingredientes.map((i, n) => (
@@ -204,7 +217,11 @@ const puntos = pa
                     {i.version && <em class="ingr__version">{i.version}</em>}
                     <strong>
                       {i.nombre}
-                      {i.cantidad && <span class="ingr__cant">{i.cantidad}</span>}
+                      {(tamanos[0]?.cantidades?.[n] ?? i.cantidad) && (
+                        <span class="ingr__cant" data-tam-cant={tamanos[0]?.cantidades ? n : undefined}>
+                          {tamanos[0]?.cantidades?.[n] ?? i.cantidad}
+                        </span>
+                      )}
                     </strong>
                     {i.detalle && <span class="ingr__detalle">De {i.detalle}</span>}
                   </span>
@@ -466,6 +483,50 @@ const puntos = pa
   }
   .phero--tr .phero__versiones button[aria-pressed='true'] {
     color: var(--on-orange);
+  }
+  .phero__tamanos {
+    align-items: center;
+  }
+  .phero__tamanos-label {
+    margin-right: 4px;
+    color: var(--ink-muted);
+    font: 700 0.8rem/1 var(--font-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  /* Insignia con el tamaño elegido, en la esquina libre de la imagen */
+  .phero__tam {
+    position: absolute;
+    top: 4%;
+    right: 3.5%;
+    display: grid;
+    place-items: center;
+    min-width: 19%;
+    aspect-ratio: 1;
+    padding: 0 8px;
+    border: 3px solid #fff;
+    border-radius: 999px;
+    background: var(--c);
+    color: #fff;
+    font: 800 clamp(1rem, 2.2vw, 1.45rem)/1 var(--font-sport);
+    letter-spacing: 0.01em;
+    box-shadow: 0 8px 18px -8px rgb(17 24 39 / 0.45);
+  }
+  .phero--tr .phero__tam {
+    color: var(--on-orange);
+  }
+  .phero__tam.is-cambio {
+    animation: tam-pop 0.35s var(--ease-out);
+  }
+  @keyframes tam-pop {
+    40% {
+      scale: 1.14;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phero__tam.is-cambio {
+      animation: none;
+    }
   }
   @media (max-width: 860px) {
     .phero__visual--foto {
@@ -913,6 +974,48 @@ const puntos = pa
     padding: 0;
     list-style: none;
   }
+  /* Celular: el producto primero; textos y fichas compactos */
+  @media (max-width: 600px) {
+    .feats__list {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+    }
+    .feats__list li {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      align-content: start;
+      gap: 8px !important;
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: var(--panel);
+    }
+    .feats__list h3 {
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+    .feats__list p {
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .feats__icon {
+      width: 40px !important;
+      height: 40px !important;
+    }
+    .ficha__name,
+    .ficha__media {
+      display: none !important;
+    }
+    .ingr__item {
+      padding-block: 10px !important;
+    }
+  }
+  /* Celular: dos tarjetas por fila para que se vean los productos, no el texto */
+  @media (max-width: 600px) {
+    .rel__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
 </style>
 
 <script>
@@ -924,6 +1027,29 @@ const puntos = pa
         const n = Number(b.dataset.ver);
         fotos.forEach((f, i) => (f.hidden = i !== n));
         botones.forEach((x, i) => x.setAttribute('aria-pressed', String(i === n)));
+      }),
+    );
+
+    // Tamaños: cambian la insignia de la imagen, la presentación y las cantidades de ingredientes
+    if (!g.dataset.tamanos) return;
+    const tamanos: { etiqueta: string; texto: string; cantidades?: string[] }[] = JSON.parse(g.dataset.tamanos);
+    const badge = g.querySelector<HTMLElement>('[data-tam-badge]');
+    const tBotones = [...g.querySelectorAll<HTMLButtonElement>('[data-tam]')];
+    tBotones.forEach((b) =>
+      b.addEventListener('click', () => {
+        const t = tamanos[Number(b.dataset.tam)];
+        tBotones.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        document.querySelectorAll<HTMLElement>('[data-tam-texto]').forEach((el) => (el.textContent = t.texto));
+        document.querySelectorAll<HTMLElement>('[data-tam-cant]').forEach((el) => {
+          const c = t.cantidades?.[Number(el.dataset.tamCant)];
+          if (c) el.textContent = c;
+        });
+        if (badge) {
+          badge.textContent = t.etiqueta;
+          badge.classList.remove('is-cambio');
+          void badge.offsetWidth;
+          badge.classList.add('is-cambio');
+        }
       }),
     );
   });

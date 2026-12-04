@@ -37,7 +37,8 @@ Dairy and agroecological food produced by 30 campesino families of the La Feria 
 
 ## Capabilities and Constraints
 
-- Static site, no e-commerce, no login.
+- Static site, no e-commerce. Server routes only for reseñas and the Pal' Arranque points system.
+- Points system (Dec 2026): accounts with name + Colombian mobile + 4-digit PIN (hashed), session cookie. Everything happens inside the route map (no separate section): the cow can ride to flag 2 freely; at each flag a popup suggests that stop's product and the blue panel asks for its package code. Only that product's code (once per account) conquers the flag and unlocks the next stretch; points show at the top of the panel and the account opens in a small dialog. The prize unlocks only with all 6 flags (110 points) and gives a claim code (PA-XXXXXX) to show at the acopio. Codes live server-side in `src/lib/codigos.ts`; KANKDFCX (batido) comes from the design; the other five were generated in the same style and must be printed on their packages. Storage: Upstash Redis in production (same env vars as reseñas).
 - Nutrition values, prices and product copy are **temporary placeholders** and must be visibly marked as such in code so they can be replaced.
 - Pal' Arranque has its own logo in progress; v1 uses a typographic placeholder mark.
 - Undecided: final domain, contact phone/WhatsApp, social handles, route GPX file and Wikiloc link.

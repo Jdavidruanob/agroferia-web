@@ -22,23 +22,22 @@ const pilares = [
   {
     icono: 'mountain',
     titulo: 'Territorio con memoria',
-    texto:
-      'Más allá de la ciudad hay montaña, río y gente. La ruta llega a La Feria para que conozcas la historia y los saberes de quienes viven ahí.',
+    texto: 'Montaña, río y la gente que vive ahí.',
   },
   {
     icono: 'cup',
     titulo: 'Tercer tiempo',
-    texto: 'Un lugar para detenerse, quedarse un rato y compartir con el grupo y con la gente del lugar.',
+    texto: 'Para parar y compartir con el grupo.',
   },
   {
     icono: 'leaf',
     titulo: 'Comida con origen',
-    texto: 'Lácteos hechos con la leche de las fincas que ves desde la bici. Puedes preguntar cómo se hacen.',
+    texto: 'Lácteos de las fincas que ves desde la bici.',
   },
   {
     icono: 'users',
     titulo: 'Nadie se queda atrás',
-    texto: 'Como en la rodada, con guía y ciclista escoba: aquí todos los niveles son bienvenidos.',
+    texto: 'Todos los niveles son bienvenidos.',
   },
 ] as const;
 ---
@@ -64,8 +63,7 @@ const pilares = [
       <p class="hero__by">Un programa de Agroferia</p>
       <p class="hero__tag">Energía de montaña para tu rodada.</p>
       <p class="hero__text">
-        Sal desde La Feria hacia la montaña, haz tu tercer tiempo en el centro de acopio y recarga con lácteos hechos por las
-        familias que viven en la ruta.
+        Sube la montaña y recarga con lácteos de las familias de la ruta.
       </p>
       <div class="hero__actions">
         <a class="btn btn--sun" href="#mapa">
@@ -83,9 +81,7 @@ const pilares = [
       <div class="ini__lead">
         <h2 id="ini-title">Rodar, parar y conocer quién hace lo que comes</h2>
         <p class="lead">
-          Los clubes del Valle salen los fines de semana entre las 5 y las 6 de la mañana, de pueblo en pueblo. Pal' Arranque le
-          da a esa rodada un destino en La Feria: una parada con comida de origen, en una comunidad campesina que recibe al grupo
-          como recibe a cualquiera que llega.
+          Un destino para la rodada del fin de semana, con comida de origen.
         </p>
       </div>
       <ul class="pillars">
@@ -118,8 +114,7 @@ const pilares = [
       />
       <h2 id="prod-title">Siete productos para pedalear</h2>
       <p>
-        Cuatro portables para llevar en la rodada y tres para el tercer tiempo en el punto de acopio. Todos artesanales,
-        hechos con leche de La Feria, yogur griego, fruta de temporada y miel.
+        Cuatro para llevar y tres para el tercer tiempo.
       </p>
     </div>
 
@@ -153,8 +148,7 @@ const pilares = [
         <p class="ruta__sub">La Feria · ruta circular</p>
       </div>
       <p class="ruta__text">
-        Sale de La Feria, sube por el cañón hacia la zona de Bolo Negro hasta los 2.262 m y vuelve al Centro de Acopio de
-        Agroferia, donde te espera el tercer tiempo. Tiene subidas empinadas y un gran desnivel positivo.
+        Sube por el cañón hasta Bolo Negro (2.262 m) y vuelve al Centro de Acopio. Subidas empinadas.
       </p>
     </div>
 
@@ -191,8 +185,7 @@ const pilares = [
       </span>
     </div>
     <p class="ruta__note">
-      Las fincas de La Feria están entre 1.600 y 2.200 m s. n. m. Estamos mapeando zonas húmedas y puntos de avistamiento de
-      aves para sumar nuevas variantes de la ruta.
+      Pronto, nuevas variantes con avistamiento de aves.
     </p>
   </section>
 
@@ -205,13 +198,13 @@ const pilares = [
       <div class="tt__copy">
         <h2 id="tt-title">El tercer tiempo es en La Feria</h2>
         <p class="lead">
-          Así estamos preparando la parada en el Centro de Acopio, para que el grupo llegue, deje la bici y se quede un rato.
+          Llega, deja la bici y quédate un rato.
         </p>
         <ul class="tt__list">
-          <li><Icon name="cup" size={20} /> Barra de batidos y cuchareables atendida por personas de la asociación.</li>
+          <li><Icon name="cup" size={20} /> Barra de batidos y cuchareables.</li>
           <li><Icon name="snowflake" size={20} /> Neveras con productos empacados para llevar.</li>
           <li><Icon name="bike" size={20} /> Biciparqueaderos y bancas con vista a la montaña.</li>
-          <li><Icon name="sprout" size={20} /> Señales que cuentan cómo se ordeña, cómo se guarda la leche en frío y cómo funciona la huerta.</li>
+          <li><Icon name="sprout" size={20} /> Cómo se ordeña y cómo funciona la huerta.</li>
         </ul>
       </div>
     </div>
@@ -225,7 +218,7 @@ const pilares = [
     <!-- Personaje de Pal' Arranque -->
     <Image class="close__art" src={ciclistaArte} alt="Personaje de Pal' Arranque: vaca con casco y gafas montando bicicleta" widths={[300, 600]} sizes="200px" />
     <h2 id="close-title">Trae a tu club hasta La Feria</h2>
-    <p>Cuéntanos cuándo suben y cuántos son. Preparamos la parada para que nadie llegue a esperar.</p>
+    <p>Dinos cuándo suben y cuántos son.</p>
     <a class="btn btn--sun" href={waUrl(whatsapp.principal.numero, 'Hola Agroferia, queremos subir con nuestro club a La Feria.')} target="_blank" rel="noopener">
       Escríbenos por WhatsApp
       <span class="btn__arrow"><Icon name="whatsapp" size={18} /></span>
@@ -648,5 +641,12 @@ const pilares = [
     max-width: 48ch;
     margin-bottom: 12px;
     color: var(--ink-on-blue-2);
+  }
+  /* Celular: dos tarjetas por fila para que se vean los productos, no el texto */
+  @media (max-width: 600px) {
+    .pgrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
   }
 </style>

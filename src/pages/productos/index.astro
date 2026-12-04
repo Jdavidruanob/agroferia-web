@@ -14,8 +14,7 @@ const gruposPA = grupos.filter((g) => g.linea === 'pal-arranque');
   <section class="container phero" aria-labelledby="ph-title">
     <h1 id="ph-title">Nuestros productos</h1>
     <p class="lead">
-      Dos líneas, hechas a mano con la leche de las 30 familias de La Feria. Entra a cada producto para ver sus ingredientes,
-      cómo conservarlo y qué lleva.
+      Hechos a mano con la leche de 30 familias de La Feria.
     </p>
     <nav class="tabs" aria-label="Líneas de producto">
       <a class="tabs__link tabs__link--tr" href="#tradicional">Agroferia Tradicional</a>
@@ -157,5 +156,12 @@ const gruposPA = grupos.filter((g) => g.linea === 'pal-arranque');
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  /* Celular: dos tarjetas por fila para que se vean los productos, no el texto */
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
   }
 </style>
